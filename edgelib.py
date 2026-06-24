@@ -1,0 +1,92 @@
+"""Shared keyless primitives for the edge-bots suite — paper, $0, no API keys.
+
+All four bots (funding-carry / cross-venue basis / vol-VRP / stat-arb pairs) target
+NON-PREDICTIVE structural premia, the only edge family that has ever paid in this
+project. None of them forecast direction. Each is honest about its own trap.
+"""
+import ccxt, json, time, math
+import statistics as st
+from pathlib import Path
+from datetime import datetime, timezone
+
+BASE = Path(__file__).resolve().parent
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def now_ts() -> float:
+    return time.time()
+
+
+# ── atomic paper-state (crash/race-safe: tmp + replace) ─────────────────────────
+def load_state(path, default: dict) -> dict:
+    p = Path(path)
+    if p.exists():
+        try:
+            return json.loads(p.read_text())
+        except json.JSONDecodeError:
+            p.rename(p.with_suffix(".json.corrupt"))
+    return json.loads(json.dumps(default))   # deep copy of default
+
+
+def save_state(path, state: dict):
+    p = Path(path)
+    tmp = p.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(state, indent=2))
+    tmp.replace(p)
+
+
+# ── keyless exchanges (public data only — NEVER pass keys here) ──────────────────
+def binance_perp():
+    return ccxt.binance({"options": {"defaultType": "future"}, "enableRateLimit": True})
+
+
+def binance_spot():
+    return ccxt.binance({"enableRateLimit": True})
+
+
+def exch(name):
+    return getattr(ccxt, name)({"enableRateLimit": True})
+
+
+# taker fee per side (fraction of notional). Set FEE_RATE=0 in a bot for a gross sim.
+FEES = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005, "deribit": 0.0005}
+
+
+# ── math helpers ─────────────────────────────────────────────────────────────
+def annualized_funding(rate: float, interval_hours: float = 8.0) -> float:
+    """Per-interval funding rate → annualized (Binance/Bybit/OKX pay every 8h)."""
+    return rate * (24.0 / interval_hours) * 365.0
+
+
+def realized_vol(closes, periods_per_year: float) -> float:
+    """Close-to-close annualized realized volatility from a price series."""
+    rets = [math.log(closes[i] / closes[i - 1])
+            for i in range(1, len(closes)) if closes[i - 1] > 0]
+    if len(rets) < 2:
+        return 0.0
+    return st.pstdev(rets) * math.sqrt(periods_per_year)
+
+
+def rolling_z(series) -> float:
+    """z-score of the latest point vs the rolling window."""
+    if len(series) < 2:
+        return 0.0
+    m, s = st.mean(series), st.pstdev(series)
+    return (series[-1] - m) / s if s > 0 else 0.0
+
+
+def hedge_ratio(a, b) -> float:
+    """OLS slope β of log(a) on log(b) (spread = log a − β·log b)."""
+    la = [math.log(x) for x in a]
+    lb = [math.log(x) for x in b]
+    mb, ma = st.mean(lb), st.mean(la)
+    num = sum((x - mb) * (y - ma) for x, y in zip(lb, la))
+    den = sum((x - mb) ** 2 for x in lb)
+    return num / den if den else 1.0
+
+
+def log(tag: str, msg: str):
+    print(f"{now_iso()}  [{tag}] {msg}", flush=True)
