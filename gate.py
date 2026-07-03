@@ -25,9 +25,10 @@ VAULT_REPORT = Path.home() / "Documents/PolymarketVault/Reports/edge_bots_gate.m
 N = NormalDist()
 
 BOTS = [("funding", "funding_state.json"), ("basis", "basis_state.json"),
-        ("vol", "vol_state.json"), ("pairs", "pairs_state.json")]
+        ("vol", "vol_state.json"), ("pairs", "pairs_state.json"),
+        ("xfund", "xfund_state.json")]
 CONTROLS = {"funding": "funding_control.json", "pairs": "pairs_control.json",
-            "vol": "vol_control.json"}
+            "vol": "vol_control.json", "xfund": "xfund_control.json"}
 
 
 def control_mean(bot):
@@ -169,4 +170,16 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    import errno as _errno, sys as _sys
+    try:
+        run()
+    except OSError as _e:
+        # Degrade on the iCloud CloudDocs sync lock (EDEADLK / errno 11):
+        # a sustained lock can exhaust the icloud_edeadlk retry budget and
+        # raise mid-cycle. Skipping ONE cycle (exit 0) is correct — the next
+        # run is clean once sync settles — and stops a transient OS lock from
+        # tripping the dead-job alarm. Any OTHER error still crashes loudly.
+        if getattr(_e, "errno", None) == _errno.EDEADLK:
+            _sys.stderr.write("degraded: iCloud sync lock (EDEADLK); skipped this cycle, exit 0\n")
+            _sys.exit(0)
+        raise
