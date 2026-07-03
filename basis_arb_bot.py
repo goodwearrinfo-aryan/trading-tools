@@ -42,7 +42,7 @@ def scan():
     s = E.load_state(STATE, DEFAULT)
     s["scans"] = s.get("scans", 0) + 1
     ex = {v: E.exch(v) for v in VENUES}
-    opened = closed = 0
+    opened = closed = rejected = 0
     best_seen = 0.0
 
     # ── manage open arbs: close on convergence ──────────────────────────────
@@ -53,6 +53,8 @@ def scan():
             _, a_ask = book(ex[pos["buy_at"]], sym)
             b_bid, _ = book(ex[pos["sell_at"]], sym)
         except Exception:
+            continue
+        if a_ask is None or b_bid is None:     # a venue book momentarily unavailable → skip, don't crash
             continue
         mid = (a_ask + b_bid) / 2
         gap_bps = (b_bid - a_ask) / mid * 1e4
@@ -86,17 +88,40 @@ def scan():
             fee_bps = (E.FEES[buy_at] + E.FEES[sell_at]) * 1e4
             key = f"{sym}|{buy_at}->{sell_at}"
             if gap_bps > fee_bps and key not in s["positions"]:
+                # RE-CONFIRM before booking. The `quotes` above came from a
+                # SEQUENTIAL per-venue sweep, so a fast-moving book yields a
+                # PHANTOM cross (venue A's already-stale bid > venue B's ask)
+                # that was never simultaneously executable — Lesson 23, the exact
+                # trap this bot's docstring warns about. Re-fetch BOTH legs
+                # back-to-back and require the fee-clearing gap to SURVIVE; if it
+                # evaporates it was a snapshot artifact, not an arb. Book the
+                # RE-CONFIRMED gap (the executable one), never the first quote.
+                try:
+                    _, ask2 = book(ex[buy_at], sym)
+                    bid2, _ = book(ex[sell_at], sym)
+                except Exception:
+                    ask2 = bid2 = None
+                if not ask2 or not bid2:
+                    continue
+                gap2 = (bid2 - ask2) / ((ask2 + bid2) / 2) * 1e4
+                if gap2 <= fee_bps:
+                    rejected += 1
+                    E.log("basis", f"REJECT {key} phantom cross {gap_bps:.2f}bp→"
+                                   f"{gap2:.2f}bp on re-fetch (<fee {fee_bps:.2f}bp)")
+                    continue
                 s["positions"][key] = {"sym": sym, "buy_at": buy_at, "sell_at": sell_at,
-                                       "entry_gap_bps": round(gap_bps, 3),
+                                       "entry_gap_bps": round(gap2, 3),
                                        "fee_bps": round(fee_bps, 3), "t0": E.now_iso()}
                 opened += 1
-                E.log("basis", f"OPEN  {key} gap {gap_bps:.2f}bp > fee {fee_bps:.2f}bp")
+                E.log("basis", f"OPEN  {key} gap {gap_bps:.2f}→{gap2:.2f}bp (re-confirmed) "
+                               f"> fee {fee_bps:.2f}bp")
 
     s["best_gap_bps_seen"] = round(max(s.get("best_gap_bps_seen", 0.0), best_seen), 3)
     E.save_state(STATE, s)
     E.log("basis", f"scan #{s['scans']} done — open={len(s['positions'])} new={opened} "
-                   f"closed={closed} eq=${s['equity']:.2f} | best gap this scan "
-                   f"{best_seen:.2f}bp (fee wall ~{(2*E.FEES['binance'])*1e4:.1f}bp)")
+                   f"rejected={rejected} (phantom) closed={closed} eq=${s['equity']:.2f} | "
+                   f"best gap this scan {best_seen:.2f}bp "
+                   f"(fee wall ~{(2*E.FEES['binance'])*1e4:.1f}bp)")
 
 
 def report():
