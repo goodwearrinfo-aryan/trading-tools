@@ -9,3 +9,8 @@ graphify-out/
 __pycache__/
 *.pyc
 .DS_Store
+
+# iCloud sync conflict copies — " 2" dupes slip past suffix rules (the ".env 2" lesson, 2026-07-03)
+* 2.*
+* 2/
+.env*
