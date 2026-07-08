@@ -308,7 +308,19 @@ def show_stats():
 
 
 if __name__ == "__main__":
-    if "--stats" in sys.argv:
-        show_stats()
-    else:
-        run(verbose="--verbose" in sys.argv or "-v" in sys.argv)
+    import errno as _errno
+    try:
+        if "--stats" in sys.argv:
+            show_stats()
+        else:
+            run(verbose="--verbose" in sys.argv or "-v" in sys.argv)
+    except OSError as _e:
+        # Degrade on the iCloud CloudDocs sync lock (EDEADLK / errno 11): a sustained
+        # lock can raise mid-cycle. Skipping ONE cycle (exit 0) is correct — the next
+        # run is clean once sync settles — matching the same fallback already used by
+        # the other edge-bots scripts (edge_tick_guard.py etc). Any OTHER error still
+        # crashes loudly.
+        if getattr(_e, "errno", None) == _errno.EDEADLK:
+            sys.stderr.write("degraded: iCloud sync lock (EDEADLK); skipped this cycle, exit 0\n")
+            sys.exit(0)
+        raise

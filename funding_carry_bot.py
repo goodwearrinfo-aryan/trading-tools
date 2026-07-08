@@ -19,6 +19,13 @@ import edgelib as E
 STATE      = E.BASE / "funding_state.json"
 ENTER_ANN  = 0.10     # enter when |annualized funding| > 10%
 EXIT_ANN   = 0.03     # exit when it decays back below 3%
+MIN_HOLD_H = 144      # 6 days: a "decay" exit before this just pays the round-trip fee for
+                       # nothing (2026-07-04 finding: median 166 decay-closes held 9.2h vs a
+                       # ~5.8-day fee-breakeven at the median 10.1% entry rate -- net -$17.55).
+                       # Does NOT apply to a genuine "flip" (funding reversed against the
+                       # position) -- that's a real bleed, exit immediately regardless of hold.
+MIN_ENTRY_DEPTH = 25000  # only enter carries with ≥$25k top-of-book — thin-alt funding is
+                         # NOT capturable (the capacity-auditor finding, as an entry filter)
 NOTIONAL   = 100.0    # per-leg paper notional
 MAX_OPEN   = 45       # concurrency cap
 FEE        = E.FEES["binance"]   # set 0.0 for a gross sim
@@ -81,21 +88,27 @@ def scan():
         pos["funding"] += pos["sign"] * fr * NOTIONAL * (elapsed_h / 8.0)
         pos["last_ts"]  = E.now_ts()
 
-        if abs(ann) <= EXIT_ANN:               # carry gone → close
+        flipped = pos["sign"] * fr < 0          # funding reversed against the carry → bleeding
+        held_h = (E.now_ts() - pos["t0"]) / 3600.0
+        decayed = abs(ann) <= EXIT_ANN
+        # a mere decay is only worth closing once held long enough to have plausibly earned
+        # back the round-trip fee; a flip (actively bleeding) still exits immediately
+        if flipped or (decayed and held_h >= MIN_HOLD_H):
             basis = NOTIONAL * ((sp / pos["sp0"] - 1) - (pp / pos["pp0"] - 1))
             fees  = 4 * FEE * NOTIONAL
             pnl   = pos["funding"] + basis - fees
             s["equity"] += pnl
             s["funding_collected"] += pos["funding"]
             s["closed"].append({"sym": sym, "ann_entry": pos["ann0"], "ann_exit": ann,
+                                 "reason": "flip" if flipped else "decay",
                                  "funding": round(pos["funding"], 4), "basis": round(basis, 4),
                                  "fees": round(fees, 4), "pnl": round(pnl, 4),
                                  "held_h": round((E.now_ts() - pos["t0"]) / 3600, 1),
                                  "ts": E.now_iso()})
             del s["positions"][sym]
             closed += 1
-            E.log("funding", f"CLOSE {sym} ann {ann:+.1%} funding={pos['funding']:+.3f} "
-                             f"pnl={pnl:+.3f} eq={s['equity']:.2f}")
+            E.log("funding", f"CLOSE {sym} [{'flip' if flipped else 'decay'}] ann {ann:+.1%} "
+                             f"funding={pos['funding']:+.3f} pnl={pnl:+.3f} eq={s['equity']:.2f}")
 
     # ── scan for new carries ────────────────────────────────────────────────
     for sym in build_universe(pts, spot_markets):
@@ -107,11 +120,20 @@ def scan():
         fr, pp, sp = q
         ann = E.annualized_funding(fr)
         if abs(ann) > ENTER_ANN:
+            try:                                  # capacity gate — skip uncapturable thin alts
+                ob = bp.fetch_order_book(sym, limit=5)
+                dep = min(sum(b[0] * b[1] for b in ob["bids"][:5]) if ob.get("bids") else 0,
+                          sum(a[0] * a[1] for a in ob["asks"][:5]) if ob.get("asks") else 0)
+            except Exception:
+                dep = 0
+            if dep < MIN_ENTRY_DEPTH:
+                continue
             sign = 1 if fr > 0 else -1   # +funding: short perp (collect); −: long perp
-            s["positions"][sym] = {"sign": sign, "ann0": ann, "pp0": pp, "sp0": sp,
+            s["positions"][sym] = {"sign": sign, "ann0": ann, "pp0": pp, "sp0": sp, "depth": round(dep),
                                    "funding": 0.0, "t0": E.now_ts(), "last_ts": E.now_ts()}
             opened += 1
-            E.log("funding", f"OPEN  {sym} ann {ann:+.1%} side={'short-perp' if sign>0 else 'long-perp'}")
+            E.log("funding", f"OPEN  {sym} ann {ann:+.1%} depth ${dep/1e3:.0f}k "
+                             f"side={'short-perp' if sign>0 else 'long-perp'}")
 
     E.save_state(STATE, s)
     E.log("funding", f"scan #{s['scans']} done — open={len(s['positions'])} "
