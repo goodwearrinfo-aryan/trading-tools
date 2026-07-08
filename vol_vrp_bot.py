@@ -22,6 +22,11 @@ EXIT_VRP    = 1.0     # close when the premium decays below 1 point
 VEGA        = 10.0    # paper $ P&L per vol point
 HORIZON_H   = 168     # 7-day max hold
 CRASH_MULT  = 1.5     # stop: if RV_since_entry > IV_entry × 1.5 → tail, force close
+ENTRIES_ENABLED = False  # 2026-07-08 retired to SIGNAL-ONLY: the single closed trade proved the
+                         # docstring's own trap (ETH −$586.17, 58.6% of book, on a real vol spike;
+                         # an RV stop cannot cap a window statistic — it fired at 2.1× its nominal
+                         # cap). Scans + VRP logging continue; flip True only for the delta-hedged
+                         # SKEW-RV rebuild, never for the naked short.
 
 DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0}
 
@@ -83,9 +88,13 @@ def scan():
 
         # ── enter when premium is rich ──────────────────────────────────────
         if vrp > ENTER_VRP:
-            s["positions"][ccy] = {"iv0": iv, "rv0": rv, "vrp0": vrp, "t0": E.now_ts()}
-            opened += 1
-            E.log("vol", f"OPEN  {ccy} short-vol  IV={iv:.1f} RV={rv:.1f} VRP={vrp:+.1f}pts")
+            if not ENTRIES_ENABLED:
+                E.log("vol", f"{ccy} VRP {vrp:+.1f}pts RICH (IV={iv:.1f} RV={rv:.1f}) — "
+                             f"signal-only, entries retired; would-have-entered logged")
+            else:
+                s["positions"][ccy] = {"iv0": iv, "rv0": rv, "vrp0": vrp, "t0": E.now_ts()}
+                opened += 1
+                E.log("vol", f"OPEN  {ccy} short-vol  IV={iv:.1f} RV={rv:.1f} VRP={vrp:+.1f}pts")
         else:
             E.log("vol", f"{ccy} VRP {vrp:+.1f}pts (IV={iv:.1f} RV={rv:.1f}) — below enter thresh")
 
