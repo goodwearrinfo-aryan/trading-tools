@@ -141,9 +141,44 @@ def vol_control():
     E.save_state(STATE, s); return s
 
 
+# ── xfund control (random venue pair/assignment) ─────────────────────────────
+def xfund_control():
+    STATE = E.BASE / "xfund_control.json"
+    s = E.load_state(STATE, {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0})
+    s["scans"] += 1
+    vfee = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005}
+    ex = {v: E.exch(v) for v in vfee}
+    ex["binance"] = E.binance_perp()
+    def fund(v, x):
+        try:
+            return ex[v].fetch_funding_rate(perp(x))["fundingRate"]
+        except Exception:
+            return None
+    for k in list(s["positions"]):
+        pos = s["positions"][k]
+        fa, fb = fund(pos["a"], pos["x"]), fund(pos["b"], pos["x"])
+        if fa is None or fb is None:
+            continue
+        elapsed_h = (E.now_ts() - pos["last_ts"]) / 3600.0
+        pos["collected"] += (fa - fb) * NOTIONAL * (elapsed_h / 8.0)   # random side → signed
+        pos["last_ts"] = E.now_ts()
+        if (E.now_ts() - pos["t0"]) / 3600.0 >= pos["hold_h"]:
+            pnl = pos["collected"] - (vfee[pos["a"]] + vfee[pos["b"]]) * 2 * NOTIONAL
+            s["equity"] += pnl
+            s["closed"].append({"pnl": round(pnl, 4), "x": pos["x"], "ts": E.now_iso()})
+            del s["positions"][k]
+    if len(s["positions"]) < CAP and random.random() < P_OPEN:
+        x = random.choice(FUND_UNIV); a, b = random.sample(list(vfee), 2)   # random venue pair
+        if fund(a, x) is not None and fund(b, x) is not None and x not in {p["x"] for p in s["positions"].values()}:
+            s["positions"][f"c{s['scans']}_{x}"] = {"x": x, "a": a, "b": b, "collected": 0.0,
+                "t0": E.now_ts(), "last_ts": E.now_ts(), "hold_h": random.uniform(24, 168)}
+    E.save_state(STATE, s); return s
+
+
 def run():
     out = []
-    for name, fn in [("funding", funding_control), ("pairs", pairs_control), ("vol", vol_control)]:
+    for name, fn in [("funding", funding_control), ("pairs", pairs_control),
+                     ("vol", vol_control), ("xfund", xfund_control)]:
         try:
             s = fn()
             n = len(s["closed"])

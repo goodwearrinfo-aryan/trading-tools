@@ -30,9 +30,11 @@ def main():
 
     # 1. books + control twins
     print("\n▸ BOOKS (real vs random-control twin)")
-    ctrls = {"funding": "funding_control.json", "pairs": "pairs_control.json", "vol": "vol_control.json"}
+    ctrls = {"funding": "funding_control.json", "pairs": "pairs_control.json",
+             "vol": "vol_control.json", "xfund": "xfund_control.json"}
     for name, f in [("funding", "funding_state.json"), ("basis", "basis_state.json"),
-                    ("vol", "vol_state.json"), ("pairs", "pairs_state.json")]:
+                    ("vol", "vol_state.json"), ("pairs", "pairs_state.json"),
+                    ("xfund", "xfund_state.json")]:
         pnl, n, opn, _ = closed_pnl(load(f))
         cstr = ""
         if name in ctrls:
