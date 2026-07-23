@@ -50,6 +50,9 @@ def book_depth(ex, sym):
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

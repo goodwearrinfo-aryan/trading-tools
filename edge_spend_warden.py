@@ -13,6 +13,7 @@ import json, subprocess, re
 from pathlib import Path
 from datetime import datetime, timezone
 import edge_llm
+import edgelib as E
 
 STATE = Path(__file__).resolve().parent / "spendwarden_state.json"
 IMESSAGE_TARGET = "krisharyan@icloud.com"
@@ -21,6 +22,9 @@ FLOOR = {"ollama", "public", "none"}        # weak tiers — a real edge read sh
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

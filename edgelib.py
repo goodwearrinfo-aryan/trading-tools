@@ -4,7 +4,7 @@ All four bots (funding-carry / cross-venue basis / vol-VRP / stat-arb pairs) tar
 NON-PREDICTIVE structural premia, the only edge family that has ever paid in this
 project. None of them forecast direction. Each is honest about its own trap.
 """
-import ccxt, json, time, math
+import ccxt, json, os, time, math, urllib.request
 import statistics as st
 from pathlib import Path
 from datetime import datetime, timezone
@@ -90,3 +90,36 @@ def hedge_ratio(a, b) -> float:
 
 def log(tag: str, msg: str):
     print(f"{now_iso()}  [{tag}] {msg}", flush=True)
+
+
+# ── CI alert redirect ────────────────────────────────────────────────────────
+def in_github_actions() -> bool:
+    return bool(os.environ.get("GITHUB_ACTIONS"))
+
+
+def gh_notify(msg: str):
+    """Redirect a bot's alert to GitHub when running in Actions (no iMessage there):
+    appends to the job summary and comments on the tracking issue (ALERT_ISSUE)."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        try:
+            with open(summary, "a") as f:
+                f.write(f"- `{now_iso()}` {msg}\n")
+        except OSError:
+            pass
+
+    token = os.environ.get("GITHUB_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    issue = os.environ.get("ALERT_ISSUE")
+    if not (token and repo and issue):
+        return
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/issues/{issue}/comments",
+        data=json.dumps({"body": msg}).encode(),
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json"},
+        method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=10)
+    except Exception:
+        pass

@@ -21,6 +21,9 @@ NOTIONAL       = 100.0           # the bot's per-leg paper notional
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

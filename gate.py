@@ -17,6 +17,7 @@ import json, math, subprocess, statistics as st
 from statistics import NormalDist
 from pathlib import Path
 from datetime import datetime, timezone
+import edgelib as E
 
 BASE = Path(__file__).resolve().parent
 GATE_STATE = BASE / "gate_state.json"
@@ -92,6 +93,9 @@ def deflated_sr0(sr_list):
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

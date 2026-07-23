@@ -1,0 +1,52 @@
+name: edge-bots (gate + analyst, daily)
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: edge-bots-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ALERT_ISSUE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run gate + analyst
+        run: |
+          for f in gate.py edge_analyst.py; do
+            echo "::group::$f"
+            python3 "$f" || echo "::warning::$f exited non-zero"
+            echo "::endgroup::"
+          done
+
+      - name: Commit state
+        run: |
+          git config user.name "edge-bots-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- '*_state.json' '*_control.json'
+          if ! git diff --cached --quiet; then
+            git commit -m "state: gate + analyst $(date -u +%FT%TZ)"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep $((i * 3))
+            done
+          fi

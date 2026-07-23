@@ -24,6 +24,9 @@ PRICE_FIELDS = {"funding_state.json": [("pp0", None), ("sp0", None)],
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

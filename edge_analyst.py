@@ -12,6 +12,7 @@ import json, subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 import edge_llm
+import edgelib as E
 
 BASE = Path(__file__).resolve().parent
 IMESSAGE_TARGET = "krisharyan@icloud.com"
@@ -59,6 +60,9 @@ def facts():
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:

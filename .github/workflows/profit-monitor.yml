@@ -1,0 +1,47 @@
+name: edge-bots (profit monitor, 15-min)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: edge-bots-profit-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ALERT_ISSUE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python3 profit_monitor.py -v
+
+      - name: Commit state
+        run: |
+          git config user.name "edge-bots-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- '*_state.json' '*_control.json'
+          git add -f -- 'profit_history.jsonl' 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "state: profit monitor $(date -u +%FT%TZ)"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep $((i * 3))
+            done
+          fi

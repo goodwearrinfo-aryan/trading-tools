@@ -10,6 +10,7 @@ alert). Read-only except the single-job kickstart.
 import json, subprocess, time
 from pathlib import Path
 from datetime import datetime, timezone
+import edgelib as E
 
 BASE = Path(__file__).resolve().parent
 WD_STATE = BASE / "watchdog_state.json"
@@ -41,6 +42,9 @@ def kickstart(name):
 
 
 def imessage(msg):
+    if E.in_github_actions():
+        E.gh_notify(msg)
+        return
     if not IMESSAGE_TARGET:
         return
     try:
