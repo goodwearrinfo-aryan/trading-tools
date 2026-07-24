@@ -106,5 +106,23 @@
       "exit_code": 0
     },
     "ollama_verdict": "**Yellow**: The test is showing mixed signals, with the current backtest ed\u001b[2D\u001b[K\nedge ($0.1900) exceeding the expected baseline (-$0.159/trade), but it's st\u001b[2D\u001b[K\nstill early days (Day 1/7). A surprising pattern is that there are no unrea\u001b[5D\u001b[K\nunrealized P&L losses yet, which may indicate a higher win-rate or more agg\u001b[3D\u001b[K\naggressive risk management. To watch next 24h: observe if the edge holds an\u001b[2D\u001b[K\nand whether P&L losses start to emerge as positions run longer."
+  },
+  {
+    "timestamp": "2026-07-24T09:09:05.229336+00:00",
+    "day": 1,
+    "open_positions": 12,
+    "by_leg": {
+      "nearterm": 2,
+      "windowshut": 1,
+      "windowshutrand": 6,
+      "newsmove": 3
+    },
+    "backtest": {
+      "edge_per_trade": 0.19,
+      "edge_trades": 44,
+      "edge_win_rate": 0.68,
+      "exit_code": 0
+    },
+    "ollama_verdict": "**Verdict: Green**\n\n(a) The test is already showing a positive edge of $0.1900 per-trade, which\u001b[5D\u001b[K\nwhich beats the baseline of -$0.159/trade. (b) There are no surprising patt\u001b[4D\u001b[K\npatterns, but it's worth noting that the unrealized P&L is still $0.00, ind\u001b[3D\u001b[K\nindicating that positions are likely being closed quickly or profits are be\u001b[2D\u001b[K\nbeing taken. (c) Watch next 24h for trade count and edge consistency: a sig\u001b[3D\u001b[K\nsignificant increase in trades with sustained positive edge would be a stro\u001b[4D\u001b[K\nstrong indicator of success."
   }
 ]
