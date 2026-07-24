@@ -54,7 +54,6 @@ def run():
             name = (m[0] or m[1] or "").split("/")[0].lower()
             if not name:
                 continue
-            (floor if name in FLOOR else (lambda *_: None))  # noop
             if name in FLOOR:
                 floor_hits += 1
             else:

@@ -146,16 +146,17 @@ Return ONLY valid JSON on one line:
         return None
 
 def query_nvidia_for_findings(domain, index):
-    """Query NVIDIA API for a specific domain (fallback to colibri, then simulated)."""
+    """Query a real inference backend for a domain.
+
+    Chain: NVIDIA API -> colibri (local). Returns None if no backend can
+    answer. NEVER fabricates a finding — a null result is the honest output
+    when no model is reachable.
+    """
     try:
         nvidia_key = os.environ.get("NVIDIA_API_KEY")
 
         if not nvidia_key:
-            # Fallback: try colibri, then simulated
-            colibri_result = query_colibri_for_findings(domain, index)
-            if colibri_result:
-                return colibri_result
-            return generate_simulated_finding(domain, index)
+            return query_colibri_for_findings(domain, index)
 
         # Real NVIDIA API call
         url = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -186,43 +187,45 @@ Only return 1 signal. Valid JSON only."""
                 finding["source"] = "NVIDIA API"
                 finding["finder"] = domain
                 return finding
-            except:
-                # Fallback to colibri
-                colibri_result = query_colibri_for_findings(domain, index)
-                if colibri_result:
-                    return colibri_result
-                return generate_simulated_finding(domain, index)
+            except json.JSONDecodeError:
+                return query_colibri_for_findings(domain, index)
         else:
-            # Fallback to colibri
-            colibri_result = query_colibri_for_findings(domain, index)
-            if colibri_result:
-                return colibri_result
-            return generate_simulated_finding(domain, index)
+            return query_colibri_for_findings(domain, index)
 
     except Exception as e:
-        # Fallback to colibri
-        colibri_result = query_colibri_for_findings(domain, index)
-        if colibri_result:
-            return colibri_result
-        print(f"  [warn] {domain}: {str(e)[:50]}")
-        return generate_simulated_finding(domain, index)
+        print(f"  [warn] {domain}: {str(e)[:60]}")
+        return query_colibri_for_findings(domain, index)
 
-def generate_simulated_finding(domain, index):
-    """Generate a simulated finding for offline mode."""
-    confidences = [0.65, 0.68, 0.71, 0.64, 0.69, 0.72, 0.61, 0.67, 0.70, 0.63]
-    confidence = confidences[index % len(confidences)]
+def check_backend_available():
+    """Return (ok, description) for the inference backend.
 
-    return {
-        "title": f"{domain} edge #{index+1}",
-        "signal": f"Polymarket mispricing detected in {domain.lower()} domain",
-        "confidence": confidence,
-        "source": "simulated-pipeline",
-        "finder": domain
-    }
+    A run with no reachable backend is a failure, not an occasion to invent
+    findings. Callers must abort when this returns False.
+    """
+    if os.environ.get("NVIDIA_API_KEY"):
+        return True, "NVIDIA API (meta/llama-4-maverick-17b-128e-instruct)"
+
+    if os.environ.get("COLI_MODEL"):
+        model_dir = Path(os.environ["COLI_MODEL"]).expanduser()
+        if model_dir.is_dir() and any(model_dir.glob("out-*.safetensors")):
+            return True, f"colibri local ({model_dir})"
+
+    return False, "none"
 
 def run_pipeline():
     """Execute 100-finder pipeline with parallel discovery."""
     print(f"[{datetime.now().isoformat()}] Starting 100-finder brain enrichment pipeline...")
+
+    # Preflight: refuse to run without a real inference backend. Silence is a
+    # better outcome than a vault full of invented findings.
+    backend_ok, backend = check_backend_available()
+    if not backend_ok:
+        print("")
+        print("  ABORT: no inference backend available.")
+        print("  Set NVIDIA_API_KEY, or COLI_MODEL pointing at a complete colibri model.")
+        print("  Nothing was written to the vault.")
+        return False
+    print(f"  Backend: {backend}")
 
     config = load_config()
     state = load_state()
@@ -246,14 +249,22 @@ def run_pipeline():
             if completed % 10 == 0:
                 print(f"  {completed}/100 discoveries completed")
 
-    print(f"  Total discoveries: {len(findings)}")
+    queried = len(FINDER_DOMAINS)
+    print(f"  Answered: {len(findings)}/{queried} domains "
+          f"({queried - len(findings)} returned nothing)")
 
-    # Phase 2: Multi-lens voting gate
-    print(f"[{datetime.now().isoformat()}] Phase 2: Multi-lens voting ({len(findings)} findings)...")
+    if not findings:
+        print("  ABORT: backend reachable but returned zero findings. "
+              "Nothing written to the vault.")
+        return False
+
+    # Phase 2: confidence gate
+    print(f"[{datetime.now().isoformat()}] Phase 2: Confidence gate ({len(findings)} findings)...")
 
     approved = [f for f in findings if f.get("confidence", 0) >= 0.6]
 
-    print(f"  Passed gate: {len(approved)}/{len(findings)} ({100*len(approved)//len(findings)}%)")
+    print(f"  Passed gate: {len(approved)}/{len(findings)} "
+          f"({100*len(approved)//len(findings)}%) — rejected {len(findings)-len(approved)}")
 
     # Phase 3: Write to vault + sync
     print(f"[{datetime.now().isoformat()}] Phase 3: Syncing {len(approved)} findings to BRAIN vault...")
