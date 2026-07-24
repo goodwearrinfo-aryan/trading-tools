@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Brain enrichment pipeline — 100-finder scale (NVIDIA API integration).
+"""Brain enrichment pipeline — 100-finder scale (NVIDIA API + colibri fallback).
 
-Discovers 100 Polymarket edges via parallel NVIDIA queries + multi-lens voting + vault sync.
+Discovers 100 Polymarket edges via parallel queries (NVIDIA → colibri → simulated) + multi-lens voting + vault sync.
 """
 
 import json
@@ -88,13 +88,68 @@ def save_state(state):
     with open(STATE_FILE, "w") as f:
         json.dump(state, f, indent=2)
 
+def query_colibri_for_findings(domain, index):
+    """Query colibri local inference for a specific domain."""
+    try:
+        # Find colibri binary in PATH or common locations
+        coli_paths = [
+            "coli",  # In PATH
+            "~/bin/coli",
+            "~/Documents/colibri/coli",
+            "/usr/local/bin/coli",
+            Path.home() / "colibri" / "coli",
+        ]
+
+        coli_binary = None
+        for path in coli_paths:
+            expanded = Path(path).expanduser()
+            if expanded.exists():
+                coli_binary = str(expanded)
+                break
+
+        if not coli_binary:
+            return None  # colibri not found
+
+        prompt = f"""Find 1 novel Polymarket edge in: {domain}
+
+Return ONLY valid JSON on one line:
+{{"title": "edge name", "signal": "description", "confidence": 0.65}}"""
+
+        result = subprocess.run(
+            [coli_binary, "chat"],
+            input=prompt.encode(),
+            capture_output=True,
+            timeout=15
+        )
+
+        if result.returncode == 0:
+            output = result.stdout.decode('utf-8', errors='ignore').strip()
+            # Extract JSON from response (colibri may add extra text)
+            for line in output.split('\n'):
+                try:
+                    finding = json.loads(line)
+                    if all(k in finding for k in ['title', 'signal', 'confidence']):
+                        finding["source"] = "colibri-local"
+                        finding["finder"] = domain
+                        return finding
+                except json.JSONDecodeError:
+                    continue
+
+        return None
+
+    except Exception as e:
+        return None
+
 def query_nvidia_for_findings(domain, index):
-    """Query NVIDIA API for a specific domain (simulated if key unavailable)."""
+    """Query NVIDIA API for a specific domain (fallback to colibri, then simulated)."""
     try:
         nvidia_key = os.environ.get("NVIDIA_API_KEY")
 
         if not nvidia_key:
-            # Fallback: use vault findings + simulated discoveries
+            # Fallback: try colibri, then simulated
+            colibri_result = query_colibri_for_findings(domain, index)
+            if colibri_result:
+                return colibri_result
             return generate_simulated_finding(domain, index)
 
         # Real NVIDIA API call
@@ -127,11 +182,23 @@ Only return 1 signal. Valid JSON only."""
                 finding["finder"] = domain
                 return finding
             except:
+                # Fallback to colibri
+                colibri_result = query_colibri_for_findings(domain, index)
+                if colibri_result:
+                    return colibri_result
                 return generate_simulated_finding(domain, index)
         else:
+            # Fallback to colibri
+            colibri_result = query_colibri_for_findings(domain, index)
+            if colibri_result:
+                return colibri_result
             return generate_simulated_finding(domain, index)
 
     except Exception as e:
+        # Fallback to colibri
+        colibri_result = query_colibri_for_findings(domain, index)
+        if colibri_result:
+            return colibri_result
         print(f"  [warn] {domain}: {str(e)[:50]}")
         return generate_simulated_finding(domain, index)
 
