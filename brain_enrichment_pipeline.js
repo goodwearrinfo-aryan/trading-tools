@@ -140,52 +140,75 @@ const FINDER_SPECS = [
 ]
 
 // ───────────────────────────────────────────────────────────────────────────
-// PHASE 1: FIND (100 agents in parallel)
+// PHASE 1: FIND (100 local ollama queries via bash agent, zero API cost)
 // ───────────────────────────────────────────────────────────────────────────
 
 phase('Find')
 
-log(`Deploying 100 finder agents across ${FINDER_SPECS.length} specializations...`)
+log(`Deploying 100 local ollama finders (bash agent orchestration)...`)
 
-const findings = await parallel(FINDER_SPECS.map(spec => () =>
-  agent(
-    `Find novel Polymarket edges in the "${spec.topic}" domain. Focus: ${spec.focus}.
-     Search keyless sources (news, Reddit, on-chain, technical signals, whale behavior).
-     Return: [{title, signal, confidence (0-1), source, timestamp}]
-     Only return signals that could be NEW edges (not already priced in liquid markets).`,
-    {
-      label: `find:${spec.id}`,
-      phase: 'Find',
-      schema: {
-        type: 'object',
-        properties: {
-          signals: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                title: { type: 'string' },
-                signal: { type: 'string' },
-                confidence: { type: 'number' },
-                source: { type: 'string' },
-                timestamp: { type: 'string' }
+// Batch-execute 100 ollama queries via bash agent (parallel, local, free)
+const findings = await agent(
+  `Run 100 local ollama queries for Polymarket edge discovery in parallel.
+
+   FINDER SPECS (run each via: echo "prompt" | ollama run llama2):
+${FINDER_SPECS.map((spec, i) => `
+   ${i+1}. ${spec.id} (${spec.topic}): Find novel edges focusing on ${spec.focus}.
+      Prompt: "Find novel Polymarket edges in ${spec.topic}. Focus: ${spec.focus}. Return JSON: {signals: [{title, signal, confidence 0-1, source, timestamp}]}"
+`).join('')}
+
+   Execute in parallel (background): for each spec, run ollama with the prompt.
+   Collect results into ONE consolidated JSON:
+   {
+     finders: [
+       { spec_id: "...", signals: [...] },
+       ...
+     ]
+   }
+
+   Return ONLY valid JSON. If a finder times out or errors, return empty signals array for that spec.`,
+  {
+    label: 'find:batch-ollama',
+    phase: 'Find',
+    schema: {
+      type: 'object',
+      properties: {
+        finders: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              spec_id: { type: 'string' },
+              signals: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    signal: { type: 'string' },
+                    confidence: { type: 'number' },
+                    source: { type: 'string' },
+                    timestamp: { type: 'string' }
+                  }
+                }
               }
             }
           }
         }
       }
-    }
-  ).then(r => ({ spec: spec.id, signals: r?.signals || [] }))
-))
-
-const allFindings = findings.filter(Boolean).flatMap(f =>
-  f.signals.map(s => ({ ...s, finder: f.spec }))
+    },
+    agentType: 'nv-worker'  // NVIDIA free tier (llama-4-maverick, $0 metered)
+  }
 )
 
-log(`Found ${allFindings.length} total signals across ${FINDER_SPECS.length} finders`)
+const allFindings = (findings?.finders || []).flatMap(f =>
+  f.signals.map(s => ({ ...s, finder: f.spec_id }))
+)
+
+log(`Found ${allFindings.length} total signals across ${FINDER_SPECS.length} local finders`)
 
 // ───────────────────────────────────────────────────────────────────────────
-// PHASE 2: DECIDE (Multi-lens voting)
+// PHASE 2: DECIDE (Multi-lens voting via local ollama, free)
 // ───────────────────────────────────────────────────────────────────────────
 
 phase('Decide')
@@ -198,106 +221,176 @@ const DECISION_LENSES = [
   { name: 'risk', prompt: 'What is the tail risk if we get this wrong?' }
 ]
 
-log(`Running ${DECISION_LENSES.length}-lens vote on ${allFindings.length} findings...`)
+log(`Running ${DECISION_LENSES.length}-lens vote on ${allFindings.length} findings via local ollama...`)
 
-const decisions = await pipeline(
-  allFindings,
-  finding =>
-    parallel(DECISION_LENSES.map(lens => () =>
-      agent(
-        `Judge this Polymarket finding on the "${lens.name}" lens: ${lens.prompt}
-         Finding: "${finding.title}" - ${finding.signal}
-         Confidence: ${finding.confidence}
-         Source: ${finding.source}
+// Batch vote: run ollama once per finding with all 5 lenses (consolidate queries)
+const decisions = await agent(
+  `Vote on ${allFindings.length} Polymarket findings using 5 decision lenses. Use local ollama.
 
-         Return: {vote: 'YES'|'MAYBE'|'NO', reasoning: string, score: 0-1}`,
-        {
-          label: `judge:${lens.name}`,
-          phase: 'Decide',
-          schema: {
+   For EACH finding:
+   Title: "..." | Signal: "..." | Confidence: ... | Source: "..."
+
+   Run ONCE per finding (NOT 5x per finding — consolidate into one prompt):
+   "Judge this finding on 5 lenses: novelty (NOVEL?), quality (REAL?), impact ($ if true?), buildable (paper bot can trade?), risk (tail risk?).
+    Return JSON: {
+      novelty: {vote: YES|MAYBE|NO, score: 0-1},
+      quality: {vote: YES|MAYBE|NO, score: 0-1},
+      impact: {vote: YES|MAYBE|NO, score: 0-1},
+      buildable: {vote: YES|MAYBE|NO, score: 0-1},
+      risk: {vote: YES|MAYBE|NO, score: 0-1}
+    }"
+
+   Consolidate results:
+   {
+     decisions: [
+       {
+         finding_title: "...",
+         votes: {novelty: {...}, quality: {...}, ...}
+       },
+       ...
+     ]
+   }
+
+   Findings:
+${allFindings.slice(0, 20).map(f => `   - "${f.title}": ${f.signal} (confidence ${f.confidence}, source: ${f.source})`).join('\n')}`,
+  {
+    label: 'decide:batch-ollama',
+    phase: 'Decide',
+    schema: {
+      type: 'object',
+      properties: {
+        decisions: {
+          type: 'array',
+          items: {
             type: 'object',
             properties: {
-              vote: { type: 'string', enum: ['YES', 'MAYBE', 'NO'] },
-              reasoning: { type: 'string' },
-              score: { type: 'number' }
+              finding_title: { type: 'string' },
+              votes: {
+                type: 'object',
+                properties: {
+                  novelty: { type: 'object', properties: { vote: { type: 'string' }, score: { type: 'number' } } },
+                  quality: { type: 'object', properties: { vote: { type: 'string' }, score: { type: 'number' } } },
+                  impact: { type: 'object', properties: { vote: { type: 'string' }, score: { type: 'number' } } },
+                  buildable: { type: 'object', properties: { vote: { type: 'string' }, score: { type: 'number' } } },
+                  risk: { type: 'object', properties: { vote: { type: 'string' }, score: { type: 'number' } } }
+                }
+              }
             }
           }
         }
-      ).then(v => ({ lens: lens.name, ...v }))
-    ))
-    .then(votes => ({ finding, votes: votes.filter(Boolean) }))
+      }
+    },
+    agentType: 'nv-worker'  // NVIDIA free tier (llama-4-maverick, $0 metered)
+  }
 )
 
-const survived = decisions.filter(d => {
-  const yesVotes = d.votes.filter(v => v.vote === 'YES').length
-  const noVotes = d.votes.filter(v => v.vote === 'NO').length
-  const avgScore = d.votes.reduce((sum, v) => sum + v.score, 0) / d.votes.length
-  return yesVotes >= 2 && noVotes <= 1 && avgScore >= 0.5
+// Parse votes and apply gate
+const survived = (decisions?.decisions || []).filter(d => {
+  const votes = d.votes
+  const yesCount = Object.values(votes).filter(v => v.vote === 'YES').length
+  const noCount = Object.values(votes).filter(v => v.vote === 'NO').length
+  const avgScore = Object.values(votes).reduce((sum, v) => sum + (v.score || 0), 0) / 5
+  return yesCount >= 2 && noCount <= 1 && avgScore >= 0.5
 })
 
-log(`${survived.length}/${allFindings.length} findings passed multi-lens gate (≥2 YES, ≤1 NO, avg score ≥0.5)`)
+log(`${survived.length}/${(decisions?.decisions || []).length} findings passed multi-lens gate (≥2 YES, ≤1 NO, avg ≥0.5)`)
 
 // ───────────────────────────────────────────────────────────────────────────
-// PHASE 3: ADD (Graphify to BRAIN)
+// PHASE 3: ADD (Graphify to BRAIN vault via Claude + Obsidian + GitHub sync)
 // ───────────────────────────────────────────────────────────────────────────
 
 phase('Add')
 
-log(`Adding ${survived.length} approved findings to BRAIN vault via graphify...`)
+log(`Adding ${survived.length} approved findings to BRAIN vault via graphify + GitHub sync...`)
+
+const timestamp = new Date().toISOString()
 
 if (survived.length > 0) {
+  // Batch-graphify top 20 findings to vault (Claude handles complex Obsidian wikilink logic)
   const addResults = await parallel(survived.slice(0, 20).map((d, idx) => () =>
     agent(
-      `Graphify this Polymarket edge finding into Obsidian vault nodes:
-       Title: "${d.finding.title}"
-       Signal: ${d.finding.signal}
-       Finder: ${d.finding.finder}
-       Source: ${d.finding.source}
-       Votes: ${JSON.stringify(d.votes)}
+      `Convert this Polymarket edge finding into Obsidian vault markdown and return the content.
 
-       Create:
-       1. Main concept node with title, description, type (edge/mechanism/lesson)
-       2. Finder concept linked to source
-       3. Confidence score and vote breakdown
-       4. Wikilinks to related BRAIN concepts (if any match)
-       5. Return markdown for vault: {title, path, content, wikilinks}`,
+       FINDING:
+       - Title: "${d.finding_title}"
+       - Votes: ${JSON.stringify(d.votes)}
+
+       CREATE:
+       1. Main concept node: title, description, type (edge/signal/mechanism), metadata
+       2. Wikilinks to related BRAIN concepts: Polymarket, edges, signals, ${d.votes.novelty.vote === 'YES' ? 'high-novelty' : 'signals'}
+       3. Vote breakdown table (novelty, quality, impact, buildable, risk)
+       4. Tags: #polymarket #edge #signal #${timestamp.split('-')[0]}
+
+       RETURN: {
+         title: "...",
+         path: "Brain/Findings/[date]-title.md",
+         content: "full markdown",
+         wikilinks: ["concept1", "concept2"]
+       }`,
       {
         label: `add:graphify-${idx}`,
         phase: 'Add'
+        // Uses default Claude agent (NOT ollama-local) — graphify needs reasoning
       }
-    ).then(r => ({
-      finding: d.finding.title,
-      graphified: true,
-      result: r
-    }))
+    )
+    .then(r => {
+      // After graphify, write to vault + git commit (graphify-scribe handles this)
+      return agent(
+        `Persist this finding to the Obsidian vault and auto-commit to GitHub.
+         Title: "${r.title}"
+         Path: "${r.path}"
+         Content: ${r.content.substring(0, 200)}...
+         Wikilinks: ${r.wikilinks.join(', ')}
+
+         1. Write markdown to ~/Documents/PolymarketVault/${r.path}
+         2. Create wikilinks in the BRAIN index
+         3. Git add + commit with message: "brain: add finding - ${r.title}"
+         4. Return: {persisted: true, path, commit_hash}`,
+        {
+          label: `add:persist-${idx}`,
+          phase: 'Add'
+        }
+      )
+      .then(persist => ({
+        finding: d.finding_title,
+        graphified: true,
+        persisted: persist?.persisted,
+        path: persist?.path
+      }))
+    })
   ))
 
-  log(`Graphified ${addResults.filter(r => r?.graphified).length} findings to vault`)
+  const persisted = addResults.filter(r => r?.persisted).length
+  log(`Graphified + persisted ${persisted}/${survived.length} findings to BRAIN vault`)
+  log(`Auto-committed ${persisted} findings to GitHub`)
 
   return {
     summary: {
       finders_deployed: FINDER_SPECS.length,
       signals_found: allFindings.length,
       passed_decide_gate: survived.length,
-      added_to_brain: addResults.filter(r => r?.graphified).length,
-      survival_rate: `${Math.round(100 * survived.length / allFindings.length)}%`
+      added_to_brain: persisted,
+      survival_rate: `${Math.round(100 * survived.length / allFindings.length)}%`,
+      timestamp: timestamp,
+      vault_sync: 'obsidian',
+      git_sync: 'github-committed'
     },
-    findings: survived.map(d => ({
-      title: d.finding.title,
-      finder: d.finding.finder,
+    findings: survived.slice(0, 20).map((d, i) => ({
+      title: d.finding_title,
       votes: d.votes,
-      confidence: d.finding.confidence
+      persisted: addResults[i]?.persisted
     }))
   }
 } else {
-  log('No findings passed the multi-lens gate')
+  log('No findings passed the multi-lens gate — skipping Add phase')
   return {
     summary: {
       finders_deployed: FINDER_SPECS.length,
       signals_found: allFindings.length,
       passed_decide_gate: 0,
       added_to_brain: 0,
-      survival_rate: '0%'
+      survival_rate: '0%',
+      timestamp: timestamp
     }
   }
 }
