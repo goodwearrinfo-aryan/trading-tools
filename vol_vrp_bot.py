@@ -6,11 +6,16 @@ vol — the variance-risk premium. When implied − realized is rich, short vol 
 gap. Modeled as a vega-notional short: mark = VEGA × (IV_entry − RV_since_entry).
 
 HONEST TRAP (memory: "only SKEW-RV is durable; naked short-vol is a crash trap"). This is
-the NAKED VRP short — it bleeds the tail when realized vol spikes (convex against you). So
-it (a) only enters when VRP is genuinely rich, and (b) carries a HARD crash stop that
-force-closes if realized runs past implied. The durable version harvests SKEW vs RV from
-the options chain (needs the full Deribit chain) — flagged as the real next step, not faked
-here. Treat a positive paper P&L as "the premium showed up THIS sample", never as proof.
+the NAKED VRP short — it bleeds the tail when realized vol spikes (convex against you).
+
+⚠️  KNOWN LIMITATION (2026-07-08): The RV stop (CRASH_MULT = 1.5) does NOT reliably
+protect against tail risk on a multi-day window. Realized vol is inherently a window
+statistic and can spike unexpectedly mid-window. Proof: a 7-day ETH position lost −$586.17
+when the RV stop fired at 2.1× its nominal cap. DO NOT rely on this stop for real money.
+
+The durable version harvests SKEW vs RV from the options chain (delta-hedged, tail-aware)
+— flagged as the real next step, not faked here. This runs SIGNAL-ONLY until that rebuild.
+Treat a positive paper P&L as "the premium showed up THIS sample", never as proof.
 """
 import edgelib as E
 
@@ -22,11 +27,9 @@ EXIT_VRP    = 1.0     # close when the premium decays below 1 point
 VEGA        = 10.0    # paper $ P&L per vol point
 HORIZON_H   = 168     # 7-day max hold
 CRASH_MULT  = 1.5     # stop: if RV_since_entry > IV_entry × 1.5 → tail, force close
-ENTRIES_ENABLED = False  # 2026-07-08 retired to SIGNAL-ONLY: the single closed trade proved the
-                         # docstring's own trap (ETH −$586.17, 58.6% of book, on a real vol spike;
-                         # an RV stop cannot cap a window statistic — it fired at 2.1× its nominal
-                         # cap). Scans + VRP logging continue; flip True only for the delta-hedged
-                         # SKEW-RV rebuild, never for the naked short.
+ENTRIES_ENABLED = False  # SIGNAL-ONLY (2026-07-08): RV stop doesn't reliably cap tail risk.
+                         # Window statistics spike unpredictably. Kept for logging/monitoring only.
+                         # Trade-only on delta-hedged SKEW-RV rebuild, never on naked short.
 
 DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0}
 
@@ -70,8 +73,9 @@ def scan():
         if ccy in s["positions"]:
             pos = s["positions"][ccy]
             held_h = (E.now_ts() - pos["t0"]) / 3600.0
-            rv_since = realized(ccy, max(3, int(held_h)))   # realized since entry
+            rv_since = realized(ccy, max(1, int(held_h)))   # realized since entry (actual hold time)
             mark = VEGA * (pos["iv0"] - rv_since)           # short vol: profit if iv0 > realized
+            # NOTE: RV stop is unreliable for 7-day windows; window statistics spike unpredictably
             crash = rv_since > pos["iv0"] * CRASH_MULT
             if vrp <= EXIT_VRP or held_h >= HORIZON_H or crash:
                 reason = "crash" if crash else ("horizon" if held_h >= HORIZON_H else "decay")
