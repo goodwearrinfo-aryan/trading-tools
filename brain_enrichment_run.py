@@ -110,6 +110,10 @@ def query_colibri_for_findings(domain, index):
         if not coli_binary:
             return None  # colibri not found
 
+        # Check if COLI_MODEL is set (required for colibri to run)
+        if not os.environ.get("COLI_MODEL"):
+            return None  # Model not configured
+
         prompt = f"""Find 1 novel Polymarket edge in: {domain}
 
 Return ONLY valid JSON on one line:
@@ -119,7 +123,8 @@ Return ONLY valid JSON on one line:
             [coli_binary, "chat"],
             input=prompt.encode(),
             capture_output=True,
-            timeout=15
+            timeout=15,
+            env={**os.environ}  # Pass through COLI_MODEL
         )
 
         if result.returncode == 0:
