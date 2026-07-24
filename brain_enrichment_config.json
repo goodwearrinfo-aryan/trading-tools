@@ -3,7 +3,8 @@
     "name": "brain-enrichment-pipeline",
     "enabled": true,
     "schedule": "daily",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "api_keys_csv": "~/Desktop/api_keys.csv"
   },
   "phases": {
     "find": {
