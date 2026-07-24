@@ -1,0 +1,61 @@
+{
+  "pipeline": {
+    "name": "brain-enrichment-pipeline",
+    "enabled": true,
+    "schedule": "daily",
+    "version": "1.0.0"
+  },
+  "phases": {
+    "find": {
+      "agents": 100,
+      "parallelism": 10,
+      "timeout_per_agent": 300,
+      "data_sources": [
+        "twitter",
+        "reddit",
+        "news_api",
+        "blockchain",
+        "market_data",
+        "whale_tracking",
+        "technical_signals"
+      ]
+    },
+    "decide": {
+      "lenses": 5,
+      "min_yes_votes": 2,
+      "max_no_votes": 1,
+      "min_avg_score": 0.5,
+      "judges": [
+        "free-judge-groq",
+        "free-judge-cerebras",
+        "free-judge-sambanova",
+        "nv-judge"
+      ]
+    },
+    "add": {
+      "max_findings_per_run": 20,
+      "adders": [
+        "graphify-scribe",
+        "brain-gatekeeper",
+        "free-data-cartographer"
+      ],
+      "output": {
+        "vault_path": "~/Documents/PolymarketVault/Brain/",
+        "graph_update": true,
+        "git_commit": true
+      }
+    }
+  },
+  "filters": {
+    "min_confidence": 0.4,
+    "deduplicate_against_brain": true,
+    "exclude_graveyard_patterns": true,
+    "require_source": true
+  },
+  "notifications": {
+    "on_survival": true,
+    "on_completion": true,
+    "slack": false,
+    "email": false
+  }
+}
