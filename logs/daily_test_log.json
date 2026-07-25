@@ -124,5 +124,23 @@
       "exit_code": 0
     },
     "ollama_verdict": "**Verdict: Green**\n\n(a) The test is already showing a positive edge of $0.1900 per-trade, which\u001b[5D\u001b[K\nwhich beats the baseline of -$0.159/trade. (b) There are no surprising patt\u001b[4D\u001b[K\npatterns, but it's worth noting that the unrealized P&L is still $0.00, ind\u001b[3D\u001b[K\nindicating that positions are likely being closed quickly or profits are be\u001b[2D\u001b[K\nbeing taken. (c) Watch next 24h for trade count and edge consistency: a sig\u001b[3D\u001b[K\nsignificant increase in trades with sustained positive edge would be a stro\u001b[4D\u001b[K\nstrong indicator of success."
+  },
+  {
+    "timestamp": "2026-07-25T03:30:05.387400+00:00",
+    "day": 2,
+    "open_positions": 12,
+    "by_leg": {
+      "nearterm": 2,
+      "windowshut": 1,
+      "windowshutrand": 6,
+      "newsmove": 3
+    },
+    "backtest": {
+      "edge_per_trade": 0.19,
+      "edge_trades": 44,
+      "edge_win_rate": 0.68,
+      "exit_code": 0
+    },
+    "ollama_verdict": "[Ollama not installed or not in PATH]"
   }
 ]
