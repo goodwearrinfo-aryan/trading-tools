@@ -142,5 +142,23 @@
       "exit_code": 0
     },
     "ollama_verdict": "[Ollama not installed or not in PATH]"
+  },
+  {
+    "timestamp": "2026-07-26T03:30:03.090461+00:00",
+    "day": 3,
+    "open_positions": 12,
+    "by_leg": {
+      "nearterm": 2,
+      "windowshut": 1,
+      "windowshutrand": 6,
+      "newsmove": 3
+    },
+    "backtest": {
+      "edge_per_trade": 0.19,
+      "edge_trades": 44,
+      "edge_win_rate": 0.68,
+      "exit_code": 0
+    },
+    "ollama_verdict": "[Ollama not installed or not in PATH]"
   }
 ]
