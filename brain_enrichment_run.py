@@ -8,6 +8,7 @@ import json
 import subprocess
 import sys
 import os
+import time
 import requests
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +18,34 @@ PIPELINE_DIR = Path(__file__).parent
 CONFIG_FILE = PIPELINE_DIR / "brain_enrichment_config.json"
 STATE_FILE = PIPELINE_DIR / "brain_enrichment_state.json"
 VAULT_DIR = Path.home() / "Documents" / "PolymarketVault" / "Brain" / "Findings"
+ENV_FILE = Path.home() / "Documents" / "polymarket" / ".env"
+
+# Free provider chain, tried in order. All are $0-metered keys already in .env.
+PROVIDERS = [
+    ("groq", "GROQ_API_KEY",
+     "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+    ("cerebras", "CEREBRAS_API_KEY",
+     "https://api.cerebras.ai/v1/chat/completions", "gpt-oss-120b"),
+    ("nvidia", "NVIDIA_API_KEY",
+     "https://integrate.api.nvidia.com/v1/chat/completions",
+     "meta/llama-4-maverick-17b-128e-instruct"),
+    ("sambanova", "SAMBANOVA_API_KEY",
+     "https://api.sambanova.ai/v1/chat/completions", "Meta-Llama-3.3-70B-Instruct"),
+]
+
+
+def load_env():
+    """Load provider keys from the bot's .env (never overrides a real shell value)."""
+    if not ENV_FILE.exists():
+        return
+    for line in ENV_FILE.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        value = value.strip().strip('"').strip("'")
+        if value and not os.environ.get(key.strip()):
+            os.environ[key.strip()] = value
 
 # 100 Polymarket edge discovery domains
 FINDER_DOMAINS = [
@@ -152,49 +181,66 @@ def query_nvidia_for_findings(domain, index):
     answer. NEVER fabricates a finding — a null result is the honest output
     when no model is reachable.
     """
-    try:
-        nvidia_key = os.environ.get("NVIDIA_API_KEY")
+    prompt = (
+        f"You are screening Polymarket for mispricings in: {domain}\n\n"
+        "Name ONE concrete, checkable edge — a specific market or situation, "
+        "what the crowd is getting wrong, and why. If you do not know of a real "
+        "one, say so honestly rather than inventing a plausible-sounding signal.\n\n"
+        'Reply with JSON only: {"title": str, "signal": str, '
+        '"confidence": 0.0-1.0, "no_edge": bool}\n'
+        "Set no_edge=true if you have no genuine candidate. Most domains at most "
+        "times have no edge — that is the expected answer."
+    )
 
-        if not nvidia_key:
-            return query_colibri_for_findings(domain, index)
+    # Returns (finding_or_None, status) where status is one of:
+    #   "edge"        a real candidate came back
+    #   "no_edge"     a model answered honestly that it has none
+    #   "unavailable" every provider was throttled/down — NOT the same as no_edge
+    for name, env_key, url, model in PROVIDERS:
+        api_key = os.environ.get(env_key)
+        if not api_key:
+            continue
 
-        # Real NVIDIA API call
-        url = "https://integrate.api.nvidia.com/v1/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {nvidia_key}",
-            "Content-Type": "application/json"
-        }
-        payload = {
-            "model": "meta/llama-4-maverick-17b-128e-instruct",
-            "messages": [{
-                "role": "user",
-                "content": f"""Find novel Polymarket edges in: {domain}
-
-Return JSON: {{title: string, signal: string, confidence: 0-1}}
-Only return 1 signal. Valid JSON only."""
-            }],
-            "max_tokens": 300,
-            "temperature": 0.7
-        }
-
-        response = requests.post(url, headers=headers, json=payload, timeout=10)
-
-        if response.status_code == 200:
-            result = response.json()
-            content = result["choices"][0]["message"]["content"]
+        for attempt in range(3):
             try:
-                finding = json.loads(content)
-                finding["source"] = "NVIDIA API"
-                finding["finder"] = domain
-                return finding
-            except json.JSONDecodeError:
-                return query_colibri_for_findings(domain, index)
-        else:
-            return query_colibri_for_findings(domain, index)
+                response = requests.post(
+                    url,
+                    headers={"Authorization": f"Bearer {api_key}",
+                             "Content-Type": "application/json"},
+                    json={"model": model,
+                          "messages": [{"role": "user", "content": prompt}],
+                          "max_tokens": 400, "temperature": 0.7},
+                    timeout=30,
+                )
+            except requests.RequestException:
+                break  # network problem: move to next provider
 
-    except Exception as e:
-        print(f"  [warn] {domain}: {str(e)[:60]}")
-        return query_colibri_for_findings(domain, index)
+            if response.status_code == 429:
+                retry_after = response.headers.get("retry-after")
+                delay = float(retry_after) if retry_after else 2 ** attempt
+                time.sleep(min(delay, 10))
+                continue  # retry same provider
+            if response.status_code != 200:
+                break  # provider down: move to next
+
+            try:
+                content = response.json()["choices"][0]["message"]["content"].strip()
+                if content.startswith("```"):
+                    content = content.split("```")[1].removeprefix("json").strip()
+                finding = json.loads(content)
+            except (json.JSONDecodeError, KeyError, IndexError):
+                break  # unparseable: move to next provider
+
+            if finding.get("no_edge") or not finding.get("signal"):
+                return None, "no_edge"
+            finding["source"] = f"{name}:{model}"
+            finding["finder"] = domain
+            return finding, "edge"
+
+    colibri = query_colibri_for_findings(domain, index)
+    if colibri:
+        return colibri, "edge"
+    return None, "unavailable"
 
 def check_backend_available():
     """Return (ok, description) for the inference backend.
@@ -202,8 +248,9 @@ def check_backend_available():
     A run with no reachable backend is a failure, not an occasion to invent
     findings. Callers must abort when this returns False.
     """
-    if os.environ.get("NVIDIA_API_KEY"):
-        return True, "NVIDIA API (meta/llama-4-maverick-17b-128e-instruct)"
+    live = [name for name, env_key, _, _ in PROVIDERS if os.environ.get(env_key)]
+    if live:
+        return True, f"free chain ({', '.join(live)})"
 
     if os.environ.get("COLI_MODEL"):
         model_dir = Path(os.environ["COLI_MODEL"]).expanduser()
@@ -215,6 +262,8 @@ def check_backend_available():
 def run_pipeline():
     """Execute 100-finder pipeline with parallel discovery."""
     print(f"[{datetime.now().isoformat()}] Starting 100-finder brain enrichment pipeline...")
+
+    load_env()
 
     # Preflight: refuse to run without a real inference backend. Silence is a
     # better outcome than a vault full of invented findings.
@@ -234,7 +283,10 @@ def run_pipeline():
     print(f"[{datetime.now().isoformat()}] Phase 1: Discovering edges across 100 domains...")
 
     findings = []
-    with ThreadPoolExecutor(max_workers=10) as executor:
+    tally = {"edge": 0, "no_edge": 0, "unavailable": 0}
+
+    # Free tiers rate-limit aggressively; 3 workers keeps us under the cap.
+    with ThreadPoolExecutor(max_workers=3) as executor:
         futures = {
             executor.submit(query_nvidia_for_findings, domain, idx): domain
             for idx, domain in enumerate(FINDER_DOMAINS)
@@ -242,21 +294,32 @@ def run_pipeline():
 
         completed = 0
         for future in as_completed(futures):
-            finding = future.result()
+            finding, status = future.result()
+            tally[status] += 1
             if finding:
                 findings.append(finding)
             completed += 1
             if completed % 10 == 0:
-                print(f"  {completed}/100 discoveries completed")
+                print(f"  {completed}/{len(FINDER_DOMAINS)} queried "
+                      f"(edges {tally['edge']}, none {tally['no_edge']}, "
+                      f"unavailable {tally['unavailable']})")
 
     queried = len(FINDER_DOMAINS)
-    print(f"  Answered: {len(findings)}/{queried} domains "
-          f"({queried - len(findings)} returned nothing)")
+    print(f"  Edges found:        {tally['edge']}/{queried}")
+    print(f"  Honest 'no edge':   {tally['no_edge']}/{queried}")
+    print(f"  Backend unavailable:{tally['unavailable']}/{queried}")
 
-    if not findings:
-        print("  ABORT: backend reachable but returned zero findings. "
+    # A run that mostly failed to reach a model is not evidence of anything.
+    if tally["unavailable"] > queried // 2:
+        print("  ABORT: majority of domains had no reachable backend "
+              "(rate-limited). This is a FAILED run, not a null result. "
               "Nothing written to the vault.")
         return False
+
+    if not findings:
+        print("  No edges found — that is a legitimate null result. "
+              "Nothing written to the vault.")
+        return True
 
     # Phase 2: confidence gate
     print(f"[{datetime.now().isoformat()}] Phase 2: Confidence gate ({len(findings)} findings)...")
