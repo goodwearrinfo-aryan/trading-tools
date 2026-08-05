@@ -30,6 +30,19 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Read-only view of the state the 5-min scan job owns. These jobs are
+      # consumers; only bots-5min saves the cache, so a slow job here cannot
+      # overwrite newer state with a stale copy.
+      - name: Restore bot state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            *_state.json
+            *_control.json
+          key: edge-bots-state-read
+          restore-keys: |
+            edge-bots-state-
+
       - name: Run discover + capacity auditor
         run: |
           for f in discover.py edge_capacity_auditor.py; do
@@ -42,7 +55,7 @@ jobs:
         run: |
           git config user.name "edge-bots-ci"
           git config user.email "actions@users.noreply.github.com"
-          git add -A -- '*_state.json' '*_control.json'
+          git add -f -- '*_control.json' 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "state: discover + capacity auditor $(date -u +%FT%TZ)"
             for i in 1 2 3 4 5; do
