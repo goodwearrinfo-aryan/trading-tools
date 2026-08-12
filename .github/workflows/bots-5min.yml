@@ -56,6 +56,13 @@ jobs:
             echo "::endgroup::"
           done
 
+      # A run that prints nothing cannot be audited: a dead feed and a quiet market
+      # look identical. This makes every run state its own result, and raises a
+      # ::warning:: when scans climb with zero positions.
+      - name: Report state
+        if: always()
+        run: python3 report_state.py
+
       # Runs even if a bot failed above, so a single bad scan cannot discard
       # the state every other bot just advanced.
       - name: Save bot state
