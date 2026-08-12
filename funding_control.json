@@ -2,5 +2,7 @@
   "positions": {},
   "closed": [],
   "equity": 1000.0,
-  "scans": 155
+  "scans": 157,
+  "last_error": "2026-08-12T11:31:07.013023+00:00 feed: NotSupported: kucoinfutures fetchFundingRates() is not supported yet",
+  "feed_fail_scans": 1
 }
