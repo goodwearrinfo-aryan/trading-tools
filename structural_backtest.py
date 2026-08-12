@@ -34,7 +34,10 @@ def fetch():
     b = ccxt.binance()
     out = {}
     for a in ASSETS:
-        o = b.fetch_ohlcv(a, TF, limit=BARS)
+        try:
+            o = b.fetch_ohlcv(a, TF, limit=BARS)
+        except Exception:
+            continue
         out[a.split("/")[0]] = pd.DataFrame(o, columns=["t", "o", "h", "l", "c", "v"])["c"].reset_index(drop=True)
     return out
 
@@ -106,6 +109,9 @@ def report(name, r, n_trials):
 
 def main():
     px = fetch()
+    if not px:
+        print("=== structural_backtest: no data fetched (network unavailable) — skipping run ===")
+        return
     print(f"=== structural_backtest: {len(ASSETS)} assets, {BARS} daily bars, fee {FEE*100:.2f}%/side, "
           f"trailing window {W}d (no lookahead) ===\n")
     results = []

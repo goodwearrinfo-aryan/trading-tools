@@ -87,6 +87,9 @@ def run_strategy(px, lb, hold, fee):
 def main():
     px = fetch()
     px = px.dropna(how="all")
+    if px.empty:
+        print("=== xs_reversal_rigor: no data fetched (network unavailable) — skipping run ===")
+        return
     n_assets = px.notna().sum(axis=1)
     print(f"=== xs_reversal_rigor: {px.shape[1]} assets, {len(px)} daily bars "
           f"(median {int(n_assets.median())} live/day), base fee {BASE_FEE*100:.2f}%/side ===\n")

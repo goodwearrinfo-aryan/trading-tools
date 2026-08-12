@@ -118,12 +118,18 @@ def main():
     b = ccxt.binance()
     data = {}
     for a in ASSETS:
-        o = b.fetch_ohlcv(a, TF, limit=BARS)
+        try:
+            o = b.fetch_ohlcv(a, TF, limit=BARS)
+        except Exception:
+            continue
         data[a] = pd.DataFrame(o, columns=["t", "o", "h", "l", "c", "v"])["c"]
+    if not data:
+        print("=== strategy_zoo: no data fetched (network unavailable) — skipping run ===")
+        return
     strats = build_strategies()
 
     rows = []
-    for a in ASSETS:
+    for a in data:
         close = data[a]
         split = int(len(close) * TRAIN_FRAC)
         for name, fn in strats:

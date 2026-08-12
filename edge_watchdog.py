@@ -27,7 +27,12 @@ def uid():
 
 
 def launchctl_status():
-    out = subprocess.run(["launchctl", "list"], capture_output=True, text=True).stdout
+    try:
+        out = subprocess.run(["launchctl", "list"], capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        # not on macOS (launchd unavailable) — job exit-code checks are skipped,
+        # freshness checks below still run
+        return None
     status = {}
     for line in out.splitlines():
         p = line.split("\t")
@@ -37,8 +42,11 @@ def launchctl_status():
 
 
 def kickstart(name):
-    subprocess.run(["launchctl", "kickstart", "-k", f"gui/{uid()}/com.aryan.edge-{name}"],
-                   capture_output=True)
+    try:
+        subprocess.run(["launchctl", "kickstart", "-k", f"gui/{uid()}/com.aryan.edge-{name}"],
+                       capture_output=True)
+    except FileNotFoundError:
+        pass
 
 
 def imessage(msg):
@@ -62,13 +70,15 @@ def run():
     problems, healed = [], []
 
     # 1. job exit codes (nonzero integer = a real failure; "-" = running/none)
-    for name in ALL_JOBS:
-        st = status.get(name)
-        if st is None:
-            problems.append(f"{name}:NOT-LOADED")
-        elif st["exit"] not in ("0", "-"):
-            problems.append(f"{name}:exit{st['exit']}")
-            kickstart(name); healed.append(name)
+    # skipped entirely off macOS — launchd isn't present, so exit-code data doesn't exist
+    if status is not None:
+        for name in ALL_JOBS:
+            st = status.get(name)
+            if st is None:
+                problems.append(f"{name}:NOT-LOADED")
+            elif st["exit"] not in ("0", "-"):
+                problems.append(f"{name}:exit{st['exit']}")
+                kickstart(name); healed.append(name)
 
     # 2. scanner freshness (state mtime — a stale file = the job silently stopped producing)
     for name, sf in SCANNERS.items():
