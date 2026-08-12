@@ -39,12 +39,52 @@ def save_state(path, state: dict):
 
 
 # ── keyless exchanges (public data only — NEVER pass keys here) ──────────────────
+# Binance GEO-BLOCKS cloud IPs (451): every fetch works on a laptop and fails on a
+# GitHub-hosted runner. Combined with the bots' `except Exception: return` that cost us
+# 155 scans / 0 positions / equity untouched at 1000.0, while the workflows stayed GREEN
+# (2026-08-12). So the feed is now a CHAIN, not one venue: first exchange that actually
+# loads markets wins, and if the whole chain dies we record it LOUDLY in FEED_ERRORS
+# instead of returning a silently-empty result. Order via FEED_CHAIN env.
+FEED_CHAIN = [x.strip() for x in os.environ.get("FEED_CHAIN", "binance,bybit,kucoinfutures").split(",") if x.strip()]
+FEED_ERRORS = []
+_feed_cache = {}
+
+
+def _mk_feed(name, perp):
+    # defaultType must be set EXPLICITLY on both legs. Binance happens to default to spot,
+    # but bybit defaults to SWAP — so an unset spot feed silently returned "BTC/USDT:USDT"
+    # keys and every sts.get("BTC/USDT") came back None, i.e. zero entries with a healthy
+    # feed. Never rely on a venue's default type.
+    dt = ("future" if name == "binance" else "swap") if perp else "spot"
+    return getattr(ccxt, name)({"enableRateLimit": True, "options": {"defaultType": dt}})
+
+
+def _resolve_feed(perp):
+    """First venue in FEED_CHAIN whose markets actually load. ccxt unifies symbols
+    ("BTC/USDT:USDT", "BTC/USDT"), so swapping the venue is transparent to callers."""
+    key = "perp" if perp else "spot"
+    if key in _feed_cache:
+        return _feed_cache[key]
+    errs = []
+    for name in FEED_CHAIN:
+        try:
+            ex = _mk_feed(name, perp)
+            ex.load_markets()
+            _feed_cache[key] = ex
+            return ex
+        except Exception as e:
+            errs.append(f"{name}:{type(e).__name__}")
+    msg = f"no live {key} feed — tried {', '.join(errs)}"
+    FEED_ERRORS.append(msg)
+    raise RuntimeError(msg)
+
+
 def binance_perp():
-    return ccxt.binance({"options": {"defaultType": "future"}, "enableRateLimit": True})
+    return _resolve_feed(True)
 
 
 def binance_spot():
-    return ccxt.binance({"enableRateLimit": True})
+    return _resolve_feed(False)
 
 
 def exch(name):

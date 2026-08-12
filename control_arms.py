@@ -37,11 +37,16 @@ def funding_control():
     STATE = E.BASE / "funding_control.json"
     s = E.load_state(STATE, {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0})
     s["scans"] += 1
-    bp, bs = E.binance_perp(), E.binance_spot()
     try:
+        bp, bs = E.binance_perp(), E.binance_spot()
         frs, pts, sts = bp.fetch_funding_rates(), bp.fetch_tickers(), bs.fetch_tickers()
-    except Exception:
+    except Exception as e:
+        # LOUD, not silent: a swallowed fetch here is what produced 155 scans of nothing
+        # while the workflow reported success. Record it so status/monitor can SEE it.
+        s["last_error"] = f"{E.now_iso()} feed: {type(e).__name__}: {str(e)[:160]}"
+        s["feed_fail_scans"] = s.get("feed_fail_scans", 0) + 1
         E.save_state(STATE, s); return s
+    s.pop("last_error", None)
     def q(x):
         fr = (frs.get(perp(x)) or {}).get("fundingRate")
         pp = (pts.get(perp(x)) or {}).get("last")
@@ -78,12 +83,14 @@ def pairs_control():
     STATE = E.BASE / "pairs_control.json"
     s = E.load_state(STATE, {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0})
     s["scans"] += 1
-    bp = E.binance_perp()
     syms = sorted({perp(a) for a, b in PAIR_UNIV} | {perp(b) for a, b in PAIR_UNIV})
     try:
-        ts = bp.fetch_tickers(syms)
-    except Exception:
+        ts = E.binance_perp().fetch_tickers(syms)
+    except Exception as e:
+        s["last_error"] = f"{E.now_iso()} feed: {type(e).__name__}: {str(e)[:160]}"
+        s["feed_fail_scans"] = s.get("feed_fail_scans", 0) + 1
         E.save_state(STATE, s); return s
+    s.pop("last_error", None)
     px = lambda x: (ts.get(perp(x)) or {}).get("last")
     for k in list(s["positions"]):
         pos = s["positions"][k]; a, b = pos["a"], pos["b"]
