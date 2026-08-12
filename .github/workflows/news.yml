@@ -1,0 +1,27 @@
+name: edge-bots (market news digest, hourly)
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-bots-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Keyless by design: GDELT + public RSS need no key, so there is no secret to
+      # rotate, leak, or have expire silently. Nothing here touches the trading state.
+      - name: Market news digest
+        run: python3 news_digest.py
