@@ -142,7 +142,17 @@ def exch(name):
 
 
 # taker fee per side (fraction of notional). Set FEE_RATE=0 in a bot for a gross sim.
-FEES = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005, "deribit": 0.0005}
+FEES = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005, "deribit": 0.0005,
+        "gate": 0.0005, "bitget": 0.0006, "mexc": 0.0005, "kucoinfutures": 0.0006}
+FEE_DEFAULT = 0.0008   # unknown venue -> assume EXPENSIVE, never cheap: an underestimated
+                       # fee invents edge that does not exist, which is the worse error.
+
+
+def fee(venue):
+    """Taker fee per side. Unknown venues are charged the pessimistic default rather than
+    raising — a KeyError here killed the whole basis scan the moment the venue pool widened
+    beyond the original three (2026-08-12)."""
+    return FEES.get(venue, FEE_DEFAULT)
 
 
 # ── math helpers ─────────────────────────────────────────────────────────────

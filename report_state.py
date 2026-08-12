@@ -8,6 +8,10 @@ in the text and in the job summary instead.
 """
 import json, glob, os, sys
 
+# Bots that deliberately log a signal without taking a position. Warning on these trains
+# you to ignore warnings, which is worse than not having them.
+SIGNAL_ONLY = {"vol_state.json"}
+
 rows, problems = [], []
 for f in sorted(glob.glob("*_control.json") + glob.glob("*_state.json")):
     try:
@@ -25,6 +29,8 @@ for f in sorted(glob.glob("*_control.json") + glob.glob("*_state.json")):
                 + (f"  venues={','.join(ven)}" if ven else ""))
     if err:
         problems.append(f"{f}: FEED DOWN — {err}")
+    elif f in SIGNAL_ONLY:
+        pass          # by design: logs a signal, never opens — zero is CORRECT here
     elif scans >= 20 and op == 0 and cl == 0:
         problems.append(f"{f}: {scans} scans, still ZERO positions — entries never fire")
     if fails:

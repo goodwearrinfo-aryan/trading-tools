@@ -65,7 +65,7 @@ def scan():
         mid = (a_ask + b_bid) / 2
         gap_bps = (b_bid - a_ask) / mid * 1e4
         if gap_bps < EXIT_BPS:                 # converged → realize the captured spread
-            fee = (E.FEES[pos["buy_at"]] + E.FEES[pos["sell_at"]]) * NOTIONAL
+            fee = (E.fee(pos["buy_at"]) + E.fee(pos["sell_at"])) * NOTIONAL
             captured = pos["entry_gap_bps"] / 1e4 * NOTIONAL
             pnl = captured - fee
             s["equity"] += pnl
@@ -91,7 +91,7 @@ def scan():
             mid = (ask + bid) / 2
             gap_bps = (bid - ask) / mid * 1e4
             best_seen = max(best_seen, gap_bps)
-            fee_bps = (E.FEES[buy_at] + E.FEES[sell_at]) * 1e4
+            fee_bps = (E.fee(buy_at) + E.fee(sell_at)) * 1e4
             key = f"{sym}|{buy_at}->{sell_at}"
             if gap_bps > fee_bps and key not in s["positions"]:
                 # RE-CONFIRM before booking. The `quotes` above came from a
@@ -127,7 +127,7 @@ def scan():
     E.log("basis", f"scan #{s['scans']} done — open={len(s['positions'])} new={opened} "
                    f"rejected={rejected} (phantom) closed={closed} eq=${s['equity']:.2f} | "
                    f"best gap this scan {best_seen:.2f}bp "
-                   f"(fee wall ~{(2*E.FEES['binance'])*1e4:.1f}bp)")
+                   f"(fee wall ~{(2*E.fee('binance'))*1e4:.1f}bp)")
 
 
 def report():
