@@ -45,7 +45,10 @@ def save_state(path, state: dict):
 # (2026-08-12). So the feed is now a CHAIN, not one venue: first exchange that actually
 # loads markets wins, and if the whole chain dies we record it LOUDLY in FEED_ERRORS
 # instead of returning a silently-empty result. Order via FEED_CHAIN env.
-FEED_CHAIN = [x.strip() for x in os.environ.get("FEED_CHAIN", "binance,bybit,kucoinfutures").split(",") if x.strip()]
+# Perp and spot need DIFFERENT chains: kucoinfutures is a valid perp venue but has no spot
+# market, and a shared chain silently handed the "spot" leg a futures exchange.
+FEED_CHAIN = [x.strip() for x in os.environ.get("FEED_CHAIN", "binance,bybit,kucoinfutures,gate").split(",") if x.strip()]
+SPOT_CHAIN = [x.strip() for x in os.environ.get("SPOT_CHAIN", "binance,bybit,kucoin,gate,mexc").split(",") if x.strip()]
 FEED_ERRORS = []
 _feed_cache = {}
 
@@ -59,16 +62,24 @@ def _mk_feed(name, perp):
     return getattr(ccxt, name)({"enableRateLimit": True, "options": {"defaultType": dt}})
 
 
-def _resolve_feed(perp):
-    """First venue in FEED_CHAIN whose markets actually load. ccxt unifies symbols
-    ("BTC/USDT:USDT", "BTC/USDT"), so swapping the venue is transparent to callers."""
-    key = "perp" if perp else "spot"
+def _resolve_feed(perp, need=()):
+    """First venue in FEED_CHAIN that loads markets AND supports every method in `need`.
+    ccxt unifies symbols ("BTC/USDT:USDT", "BTC/USDT"), so swapping venues is transparent.
+
+    Capability matters as much as reachability: kucoinfutures loads markets fine on a
+    runner but has no fetchFundingRates, so a load_markets-only probe happily selected a
+    venue that then failed every funding call. Probe what the caller will actually use."""
+    key = ("perp" if perp else "spot") + ("|" + ",".join(need) if need else "")
     if key in _feed_cache:
         return _feed_cache[key]
     errs = []
-    for name in FEED_CHAIN:
+    for name in (FEED_CHAIN if perp else SPOT_CHAIN):
         try:
             ex = _mk_feed(name, perp)
+            missing = [m for m in need if not ex.has.get(m)]
+            if missing:
+                errs.append(f"{name}:no-{'+'.join(missing)}")
+                continue
             ex.load_markets()
             _feed_cache[key] = ex
             return ex
@@ -79,12 +90,17 @@ def _resolve_feed(perp):
     raise RuntimeError(msg)
 
 
+def funding_feed():
+    """Perp feed guaranteed to support funding-rate queries."""
+    return _resolve_feed(True, ("fetchFundingRates", "fetchTickers"))
+
+
 def binance_perp():
-    return _resolve_feed(True)
+    return _resolve_feed(True, ("fetchTickers",))
 
 
 def binance_spot():
-    return _resolve_feed(False)
+    return _resolve_feed(False, ("fetchTickers",))
 
 
 def exch(name):

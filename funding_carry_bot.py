@@ -54,7 +54,7 @@ def build_universe(pts, spot_markets, n=UNIVERSE_N):
 
 def scan():
     s  = E.load_state(STATE, DEFAULT)
-    bp = E.binance_perp()
+    bp = E.funding_feed()
     bs = E.binance_spot()
     s["scans"] = s.get("scans", 0) + 1
     opened = closed = 0

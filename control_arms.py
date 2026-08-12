@@ -38,7 +38,7 @@ def funding_control():
     s = E.load_state(STATE, {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0})
     s["scans"] += 1
     try:
-        bp, bs = E.binance_perp(), E.binance_spot()
+        bp, bs = E.funding_feed(), E.binance_spot()
         frs, pts, sts = bp.fetch_funding_rates(), bp.fetch_tickers(), bs.fetch_tickers()
     except Exception as e:
         # LOUD, not silent: a swallowed fetch here is what produced 155 scans of nothing
