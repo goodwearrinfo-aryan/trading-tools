@@ -95,6 +95,40 @@ def funding_feed():
     return _resolve_feed(True, ("fetchFundingRates", "fetchTickers"))
 
 
+# Candidate perp venues for CROSS-VENUE strategies, widest-first. binance and okx are both
+# unreachable from GitHub-hosted runners, so the old hardcoded
+# VENUES = [binance, bybit, okx] left exactly ONE live venue there — and a cross-venue
+# strategy with one venue can never form a pair, so basis/xfund sat at zero positions
+# forever with no error. Probe what is actually reachable instead of assuming.
+VENUE_POOL = [x.strip() for x in os.environ.get(
+    "VENUE_POOL", "binance,bybit,okx,gate,bitget,mexc,kucoinfutures").split(",") if x.strip()]
+_live_venues_cache = {}
+
+
+def live_venues(need=("fetchFundingRates",), minimum=2):
+    """Venue ids from VENUE_POOL that are reachable AND support `need`, probed once per
+    process. Returns [] if fewer than `minimum` survive — callers must treat that as
+    "cannot run here", not as "no opportunity found"."""
+    key = (tuple(need), minimum)
+    if key in _live_venues_cache:
+        return _live_venues_cache[key]
+    live, errs = [], []
+    for name in VENUE_POOL:
+        try:
+            ex = _mk_feed(name, True)
+            if [m for m in need if not ex.has.get(m)]:
+                errs.append(f"{name}:unsupported"); continue
+            ex.load_markets()
+            live.append(name)
+        except Exception as e:
+            errs.append(f"{name}:{type(e).__name__}")
+    if len(live) < minimum:
+        FEED_ERRORS.append(f"only {len(live)} live venue(s) {live}, need {minimum} — {', '.join(errs)}")
+        live = []
+    _live_venues_cache[key] = live
+    return live
+
+
 def binance_perp():
     return _resolve_feed(True, ("fetchTickers",))
 

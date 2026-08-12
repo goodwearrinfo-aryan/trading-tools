@@ -41,7 +41,13 @@ def book(ex, sym):
 def scan():
     s = E.load_state(STATE, DEFAULT)
     s["scans"] = s.get("scans", 0) + 1
-    ex = {v: E.exch(v) for v in VENUES}
+    venues = E.live_venues(need=("fetchTickers",), minimum=2) or []
+    if not venues:                      # cross-venue needs >=2 reachable venues; say so LOUDLY
+        s["last_error"] = f"{E.now_iso()} only <2 live venues — cross-venue basis cannot run here"
+        s["feed_fail_scans"] = s.get("feed_fail_scans", 0) + 1
+        E.save_state(STATE, s); return s
+    s.pop("last_error", None); s["venues"] = venues
+    ex = {v: E.exch(v) for v in venues}
     opened = closed = rejected = 0
     best_seen = 0.0
 
@@ -72,7 +78,7 @@ def scan():
     # ── scan every venue pair for a fee-clearing gap ────────────────────────
     for sym in UNIVERSE:
         quotes = {}
-        for v in VENUES:
+        for v in venues:
             try:
                 bid, ask = book(ex[v], sym)
                 if bid and ask:

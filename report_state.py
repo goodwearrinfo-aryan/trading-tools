@@ -20,7 +20,9 @@ for f in sorted(glob.glob("*_control.json") + glob.glob("*_state.json")):
     eq = d.get("equity")
     err = d.get("last_error")
     fails = d.get("feed_fail_scans", 0)
-    rows.append(f"{f:<26} scans={scans:<6} open={op:<4} closed={cl:<5} equity={eq}")
+    ven = d.get("venues")
+    rows.append(f"{f:<26} scans={scans:<6} open={op:<4} closed={cl:<5} equity={eq}"
+                + (f"  venues={','.join(ven)}" if ven else ""))
     if err:
         problems.append(f"{f}: FEED DOWN — {err}")
     elif scans >= 20 and op == 0 and cl == 0:
@@ -29,6 +31,19 @@ for f in sorted(glob.glob("*_control.json") + glob.glob("*_state.json")):
         problems.append(f"{f}: {fails} scans lost to feed failures")
 
 print("\n".join(rows) if rows else "no state files found")
+
+# Which venues does THIS host actually reach? The bots' zero-position mystery was a
+# reachability problem, so make reachability a first-class, visible fact.
+try:
+    import edgelib as E
+    live = E.live_venues(need=("fetchFundingRates",), minimum=1)
+    print(f"\nlive perp venues here: {live or 'NONE'}")
+    if len(live) < 2:
+        problems.append(f"only {len(live)} reachable venue(s) — cross-venue strategies cannot run")
+    for e in E.FEED_ERRORS:
+        problems.append(f"feed: {e}")
+except Exception as e:
+    print(f"venue probe failed: {type(e).__name__}: {e}")
 for p in problems:
     print(f"::warning::{p}")
 

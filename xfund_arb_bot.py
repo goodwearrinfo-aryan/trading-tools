@@ -66,13 +66,21 @@ def binance_intervals(bp):
 def scan():
     s = E.load_state(STATE, DEFAULT)
     s["scans"] += 1
-    ex = {v: E.exch(v) for v in VENUES}
-    ex["binance"] = E.binance_perp()
-    biv = binance_intervals(ex["binance"])
+    venues = E.live_venues(need=("fetchFundingRates",), minimum=2) or []
+    if not venues:
+        s["last_error"] = f"{E.now_iso()} only <2 live venues — cross-venue funding arb cannot run here"
+        s["feed_fail_scans"] = s.get("feed_fail_scans", 0) + 1
+        E.save_state(STATE, s); return s
+    s.pop("last_error", None); s["venues"] = venues
+    ex = {v: E.exch(v) for v in venues}
+    # Binance-only endpoint, and Binance is not reachable from every host. When it is
+    # absent the map is simply empty and every symbol falls back to the 8h default —
+    # a KeyError here would kill the whole scan for a non-essential refinement.
+    biv = binance_intervals(ex["binance"]) if "binance" in ex else {}
     opened = closed = 0
 
     bulk = {}                                # 3 bulk pulls (~6s) instead of ~60 per-symbol calls
-    for v in VENUES:
+    for v in venues:
         try:
             bulk[v] = ex[v].fetch_funding_rates()
         except Exception:
@@ -133,7 +141,7 @@ def scan():
     for x in UNIV:
         if x in s["positions"]:
             continue
-        frs = {v: funding_ann(v, x) for v in VENUES}
+        frs = {v: funding_ann(v, x) for v in venues}
         frs = {v: f for v, f in frs.items() if f is not None}
         if len(frs) < 2:
             continue
