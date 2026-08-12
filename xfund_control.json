@@ -1,6 +1,16 @@
 {
-  "positions": {},
+  "positions": {
+    "c158_ETH": {
+      "x": "ETH",
+      "a": "binance",
+      "b": "okx",
+      "collected": 0.0,
+      "t0": 1786534451.1297243,
+      "last_ts": 1786534451.1297245,
+      "hold_h": 96.58129777511009
+    }
+  },
   "closed": [],
   "equity": 1000.0,
-  "scans": 157
+  "scans": 158
 }
