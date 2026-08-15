@@ -1,0 +1,60 @@
+name: Nightly-Monitor
+
+on:
+  schedule:
+    - cron: '0 * * * *'   # every hour, on the minute
+  workflow_dispatch:
+
+jobs:
+  check-runs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (light)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List recent workflow runs
+        id: list-runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runs = await github.rest.actions.listWorkflowRunsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 30,
+            });
+            const nightly = runs.data.runs.filter(r =>
+              r.name.includes('nightly')
+            );
+            const latest = nightly.length ? nightly[0] : null;
+            core.setOutput('latest_run_id', latest ? latest.id : '');
+            core.setOutput('latest_run_url', latest ? latest.html_url : '');
+
+      - name: Download latest artefact (if any)
+        if: steps.list-runs.outputs.latest_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: nightly-artifacts
+          path: ./artifacts
+
+      - name: Verify artefacts exist
+        run: |
+          if [ -f artifacts/ruff-errors.txt ] && [ -f artifacts/pytest-results.xml ]; then
+            echo "artifacts_ok=true" >> $GITHUB_ENV
+          else
+            echo "artifacts_ok=false" >> $GITHUB_ENV
+          fi
+
+      - name: Post status to Slack (optional)
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          STATUS="✅ All good"
+          if [ "${{ env.artifacts_ok }}" = "false" ]; then
+            STATUS="⚠️ Nightly run missing artefacts"
+          fi
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"${STATUS} – <${{ steps.list-runs.outputs.latest_run_url }}|view run>\"}" \
+            "${SLACK_WEBHOOK_URL}"
