@@ -1,4 +1,4 @@
-name: eb (spend warden, hourly)
+name: eb-spend-warden
 
 on:
   schedule:

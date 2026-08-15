@@ -1,4 +1,4 @@
-name: eb (profit monitor, 15-min)
+name: eb-profit-monitor
 
 on:
   schedule:

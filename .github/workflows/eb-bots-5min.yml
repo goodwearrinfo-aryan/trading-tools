@@ -1,4 +1,4 @@
-name: eb (5-min scans + control arms)
+name: eb-bots-5min
 
 on:
   schedule:

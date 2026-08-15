@@ -1,4 +1,4 @@
-name: eb (discover + capacity auditor, 2-hourly)
+name: eb-discover-capacity
 
 on:
   schedule:

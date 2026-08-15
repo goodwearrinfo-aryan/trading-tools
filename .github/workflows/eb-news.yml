@@ -1,4 +1,4 @@
-name: eb (market news digest, hourly)
+name: eb-news
 
 on:
   schedule:

@@ -1,4 +1,4 @@
-name: eb (tick guard, 30-min)
+name: eb-tick-guard
 
 on:
   schedule:

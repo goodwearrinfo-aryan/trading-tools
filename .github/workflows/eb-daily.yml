@@ -1,4 +1,4 @@
-name: eb (gate + analyst, daily)
+name: eb-daily
 
 on:
   schedule:
