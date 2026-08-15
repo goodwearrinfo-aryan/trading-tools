@@ -1,8 +1,8 @@
-name: edge-bots (discover + capacity auditor, 2-hourly)
+name: eb (spend warden, hourly)
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -10,11 +10,11 @@ permissions:
   issues: write
 
 concurrency:
-  group: edge-bots-discover-capacity
+  group: edge-bots-spend-warden
   cancel-in-progress: false
 
 jobs:
-  audit:
+  warden:
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,13 +43,7 @@ jobs:
           restore-keys: |
             edge-bots-state-
 
-      - name: Run discover + capacity auditor
-        run: |
-          for f in discover.py edge_capacity_auditor.py; do
-            echo "::group::$f"
-            python3 "$f" || echo "::warning::$f exited non-zero"
-            echo "::endgroup::"
-          done
+      - run: python3 edge_spend_warden.py
 
       - name: Commit state
         run: |
@@ -57,7 +51,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -f -- '*_control.json' 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "state: discover + capacity auditor $(date -u +%FT%TZ)"
+            git commit -m "state: spend warden $(date -u +%FT%TZ)"
             for i in 1 2 3 4 5; do
               git pull --rebase origin main && git push origin HEAD:main && break
               sleep $((i * 3))

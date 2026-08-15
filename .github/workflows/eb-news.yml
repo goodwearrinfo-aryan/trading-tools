@@ -1,4 +1,4 @@
-name: edge-bots (market news digest, hourly)
+name: eb (market news digest, hourly)
 
 on:
   schedule:

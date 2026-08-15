@@ -1,8 +1,8 @@
-name: edge-bots (tick guard, 30-min)
+name: eb (profit monitor, 15-min)
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -10,11 +10,11 @@ permissions:
   issues: write
 
 concurrency:
-  group: edge-bots-tick-guard
+  group: edge-bots-profit-monitor
   cancel-in-progress: false
 
 jobs:
-  guard:
+  monitor:
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,15 +43,16 @@ jobs:
           restore-keys: |
             edge-bots-state-
 
-      - run: python3 edge_tick_guard.py
+      - run: python3 profit_monitor.py -v
 
       - name: Commit state
         run: |
           git config user.name "edge-bots-ci"
           git config user.email "actions@users.noreply.github.com"
           git add -f -- '*_control.json' 2>/dev/null || true
+          git add -f -- 'profit_history.jsonl' 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "state: tick guard $(date -u +%FT%TZ)"
+            git commit -m "state: profit monitor $(date -u +%FT%TZ)"
             for i in 1 2 3 4 5; do
               git pull --rebase origin main && git push origin HEAD:main && break
               sleep $((i * 3))

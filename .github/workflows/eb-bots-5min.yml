@@ -1,4 +1,4 @@
-name: edge-bots (5-min scans + control arms)
+name: eb (5-min scans + control arms)
 
 on:
   schedule:
