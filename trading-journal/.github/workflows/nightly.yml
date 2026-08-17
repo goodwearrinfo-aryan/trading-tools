@@ -1,5 +1,10 @@
 name: trading-journal nightly health check
 
+defaults:
+  run:
+    working-directory: trading-journal
+
+
 on:
   schedule:
     - cron: '0 17 * * *'   # 17:00 UTC daily

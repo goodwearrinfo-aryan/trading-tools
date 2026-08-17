@@ -1,5 +1,10 @@
 name: trader nightly health check
 
+defaults:
+  run:
+    working-directory: trader
+
+
 on:
   schedule:
     - cron: '0 21 * * *'   # 21:00 UTC daily

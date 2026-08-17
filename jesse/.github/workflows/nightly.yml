@@ -1,5 +1,10 @@
 name: jesse nightly health check
 
+defaults:
+  run:
+    working-directory: jesse
+
+
 on:
   schedule:
     - cron: '0 10 * * *'   # 10:00 UTC daily
