@@ -1,3 +1,30 @@
+# Core
 ccxt
 numpy
 pandas
+scipy
+scikit-learn
+
+# ML
+lightgbm
+xgboost
+
+# API
+fastapi
+uvicorn
+jinja2
+pydantic
+
+# Utils
+pyyaml
+python-dotenv
+requests
+aiohttp
+
+# Monitoring
+ruff
+pytest
+mypy
+
+# Quant
+cvxpy

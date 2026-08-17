@@ -1,0 +1,77 @@
+name: edge-bots (quant pipeline: grid + ML, 6-hourly)
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: edge-bots-quant-pipeline
+  cancel-in-progress: false
+
+jobs:
+  quant-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ALERT_ISSUE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify environment
+        run: |
+          python3 -c "import ccxt, numpy, pandas, scipy, sklearn, lightgbm, fastapi; print('All imports OK')"
+
+      - name: Run grid runner (if not running)
+        run: |
+          if ! pgrep -f "grid_runner.py" > /dev/null; then
+            echo "::group::grid_runner.py"
+            timeout 300 python3 grid_runner.py &
+            sleep 10
+            echo "Started grid_runner in background"
+            echo "::endgroup::"
+          else
+            echo "grid_runner already running"
+          fi
+
+      - name: Run ML training (if enough labels)
+        run: |
+          echo "::group::ml_train.py"
+          timeout 300 python3 ml_train.py || echo "::warning::ml_train exited non-zero"
+          echo "::endgroup::"
+
+      - name: Run Bayes optimizer (after grid)
+        run: |
+          echo "::group::bayes_optimizer.py"
+          timeout 180 python3 bayes_optimizer.py --bots basis_dated,term_structure,funding --timeframes 30min || echo "::warning::bayes_optimizer exited non-zero"
+          echo "::endgroup::"
+
+      - name: Commit quant artifacts
+        run: |
+          git config user.name "edge-bots-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- 'ml_models/' 'grid_runs/' 'grid_analysis/' 'bayes_opt_*.json'
+          if ! git diff --cached --quiet; then
+            git commit -m "quant: grid + ML artifacts $(date -u +%FT%TZ)"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep $((i * 3))
+            done
+          fi

@@ -1,4 +1,4 @@
-name: edge-bots (profit monitor, 15-min)
+name: edge-bots (profit monitor + execution, 15-min)
 
 on:
   schedule:
@@ -16,6 +16,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ALERT_ISSUE: "1"
@@ -27,10 +28,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - run: python3 profit_monitor.py -v
+      - name: Verify environment
+        run: |
+          python3 -c "import ccxt, numpy, pandas, scipy, sklearn, lightgbm, fastapi; print('All imports OK')"
+
+      - name: Run profit monitor
+        run: |
+          echo "::group::profit_monitor.py"
+          timeout 120 python3 profit_monitor.py -v || echo "::warning::profit_monitor exited non-zero"
+          echo "::endgroup::"
+
+      - name: Run execution monitor
+        run: |
+          echo "::group::execution_monitor.py"
+          timeout 60 python3 execution_monitor.py || echo "::warning::execution_monitor exited non-zero"
+          echo "::endgroup::"
 
       - name: Commit state
         run: |
@@ -38,8 +57,9 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A -- '*_state.json' '*_control.json'
           git add -f -- 'profit_history.jsonl' 2>/dev/null || true
+          git add -f -- 'execution_*/' 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "state: profit monitor $(date -u +%FT%TZ)"
+            git commit -m "state: profit monitor + execution $(date -u +%FT%TZ)"
             for i in 1 2 3 4 5; do
               git pull --rebase origin main && git push origin HEAD:main && break
               sleep $((i * 3))

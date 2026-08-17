@@ -16,6 +16,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ALERT_ISSUE: "1"
@@ -27,15 +28,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Run bots + control arms
+      - name: Verify environment
+        run: |
+          python3 -c "import ccxt, numpy, pandas, scipy, sklearn, lightgbm, fastapi; print('All imports OK')"
+
+      - name: Run bots + control arms (5-min scan)
         run: |
           for f in funding_carry_bot.py basis_arb_bot.py vol_vrp_bot.py \
-                   pairs_statarb_bot.py xfund_arb_bot.py control_arms.py; do
+                   pairs_statarb_bot.py xfund_arb_bot.py \
+                   basis_dated_bot.py term_structure_bot.py control_arms.py; do
             echo "::group::$f"
-            python3 "$f" || echo "::warning::$f exited non-zero"
+            timeout 30 python3 "$f" || echo "::warning::$f exited non-zero"
             echo "::endgroup::"
           done
 
