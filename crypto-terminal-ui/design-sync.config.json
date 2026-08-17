@@ -1,0 +1,15 @@
+{
+  "pkg": "crypto-terminal-ui",
+  "globalName": "CryptoTerminalUI",
+  "shape": "package",
+  "buildCmd": "npm run build",
+  "cssEntry": "dist/styles.css",
+  "extraFonts": [
+    "assets/fonts/ibm-plex-mono.css"
+  ],
+  "overrides": {
+    "StatusBar": {
+      "viewport": "1280x200"
+    }
+  }
+}

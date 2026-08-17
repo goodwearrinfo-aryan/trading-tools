@@ -1,0 +1,16 @@
+{
+  "typeCheckingMode": "off",
+  "reportMissingImports": true,
+  "reportMissingTypeStubs": false,
+  "extraPaths": [
+    "/Users/aryanagarwal/Documents/Codex/2026-05-28/is-git-installed/oss-bots/jesse-env/lib/python3.12/site-packages"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "/Users/aryanagarwal/Documents/jesse",
+      "extraPaths": [
+        "/Users/aryanagarwal/Documents/Codex/2026-05-28/is-git-installed/oss-bots/jesse-env/lib/python3.12/site-packages"
+      ]
+    }
+  ]
+}
