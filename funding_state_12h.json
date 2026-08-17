@@ -1,0 +1,93 @@
+{
+  "positions": {
+    "LINK/USDT:USDT": {
+      "sign": 1,
+      "ann0": 0.0495378,
+      "pp0": 9.406,
+      "sp0": 9.411,
+      "depth": 67433,
+      "funding": 0.020985914239484867,
+      "t0": 1786906108.109272,
+      "last_ts": 1786968437.6160798
+    },
+    "COW/USDT:USDT": {
+      "sign": -1,
+      "ann0": 0.06885359999999999,
+      "pp0": 0.117,
+      "sp0": 0.1177,
+      "depth": 50263,
+      "funding": 0.28141375402253227,
+      "t0": 1786919630.310592,
+      "last_ts": 1786968437.616087
+    },
+    "DOGE/USDT:USDT": {
+      "sign": 1,
+      "ann0": -0.03104325,
+      "pp0": 0.0702,
+      "sp0": 0.07022,
+      "depth": 380870,
+      "funding": 0.01001480171573576,
+      "t0": 1786939584.264361,
+      "last_ts": 1786968437.61609
+    }
+  },
+  "closed": [
+    {
+      "sym": "XRP/USDT:USDT",
+      "ann_entry": 0.004818,
+      "ann_exit": 0.00182865,
+      "reason": "flip",
+      "funding": 0.0078,
+      "basis": -0.0302,
+      "fees": 0.2,
+      "pnl": -0.2223,
+      "held_h": 6.9,
+      "ts": "2026-08-17T03:40:50.825137+00:00"
+    },
+    {
+      "sym": "WLD/USDT:USDT",
+      "ann_entry": 0.0250755,
+      "ann_exit": 0.001095,
+      "reason": "flip",
+      "funding": 0.0021,
+      "basis": 0.0549,
+      "fees": 0.2,
+      "pnl": -0.143,
+      "held_h": 2.6,
+      "ts": "2026-08-17T05:17:58.784966+00:00"
+    },
+    {
+      "sym": "XRP/USDT:USDT",
+      "ann_entry": 0.0085848,
+      "ann_exit": -0.00198195,
+      "reason": "flip",
+      "funding": 0.0036,
+      "basis": 0.0201,
+      "fees": 0.2,
+      "pnl": -0.1763,
+      "held_h": 4.4,
+      "ts": "2026-08-17T10:55:43.091253+00:00"
+    },
+    {
+      "sym": "WLD/USDT:USDT",
+      "ann_entry": -0.044632200000000004,
+      "ann_exit": -0.001971,
+      "reason": "flip",
+      "funding": 0.0034,
+      "basis": 0.0001,
+      "fees": 0.2,
+      "pnl": -0.1964,
+      "held_h": 3.9,
+      "ts": "2026-08-17T11:36:37.402994+00:00"
+    }
+  ],
+  "equity": 999.2618332693486,
+  "funding_collected": 0.016907744110266465,
+  "scans": 197,
+  "candidates": {
+    "ACE/USDT:USDT": 197,
+    "GPS/USDT:USDT": 26,
+    "ZEC/USDT:USDT": 5
+  },
+  "timeframe": "12h"
+}

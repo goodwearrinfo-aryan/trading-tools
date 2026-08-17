@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge-Bots Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .metric-card {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+        .verdict-graduate { background: #dcfce7; color: #166534; }
+        .verdict-promising { background: #fef9c3; color: #854d0e; }
+        .verdict-null { background: #fee2e2; color: #991b1b; }
+        .verdict-accumulating { background: #dbeafe; color: #1e40af; }
+        .signal-item { border-left: 3px solid #3b82f6; padding-left: 0.75rem; margin-bottom: 0.5rem; }
+        .signal-funding { border-color: #3b82f6; }
+        .signal-basis { border-color: #22c55e; }
+        .signal-spread { border-color: #f97316; }
+        .signal-correlation { border-color: #8b5cf6; }
+        .signal-hedge { border-color: #ec4899; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; font-weight: 600; }
+        .positive { color: #22c55e; }
+        .negative { color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-900">📊 Edge-Bots Dashboard</h1>
+            <div class="flex items-center gap-4">
+                <span id="lastUpdate" class="text-sm text-gray-500"></span>
+                <select id="pageSelect" class="border rounded px-3 py-1 text-sm" onchange="switchPage(this.value)">
+                    <option value="fleet">Fleet Overview</option>
+                    <option value="bot">Bot Deep Dive</option>
+                    <option value="signals">Signal Bus</option>
+                    <option value="gate">Gate Analytics</option>
+                    <option value="timeframe">Multi-Timeframe</option>
+                    <option value="profit">Profit Monitor</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6" id="mainContent">
+        <!-- Fleet Overview (default) -->
+        <div id="page-fleet" class="page-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6" id="fleetMetrics"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">Bot Health</h3>
+                    <div id="botHealth"></div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">Gate Verdicts</h3>
+                    <div id="gateVerdicts"></div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg border border-gray-200 p-4">
+                <h3 class="font-semibold mb-3">Signal Bus (Live)</h3>
+                <div id="signalBus"></div>
+            </div>
+        </div>
+
+        <!-- Bot Deep Dive -->
+        <div id="page-bot" class="page-content hidden">
+            <div class="flex gap-4 mb-4">
+                <select id="botSelect" class="border rounded px-3 py-2" onchange="loadBotDetail()"></select>
+                <select id="tfSelect" class="border rounded px-3 py-2" onchange="loadBotDetail()">
+                    <option value="1h">1h</option>
+                    <option value="4h">4h</option>
+                    <option value="12h">12h</option>
+                </select>
+            </div>
+            <div id="botDetail"></div>
+        </div>
+
+        <!-- Signal Bus -->
+        <div id="page-signals" class="page-content hidden">
+            <div class="flex gap-4 mb-4">
+                <select id="signalTypeFilter" class="border rounded px-3 py-2" onchange="loadSignals()">
+                    <option value="">All Types</option>
+                    <option value="funding_rate">Funding Rate</option>
+                    <option value="basis">Basis</option>
+                    <option value="cross_venue_spread">Cross-Venue Spread</option>
+                    <option value="correlation">Correlation</option>
+                    <option value="hedge_signal">Hedge Signal</option>
+                </select>
+                <select id="venueFilter" class="border rounded px-3 py-2" onchange="loadSignals()">
+                    <option value="">All Venues</option>
+                    <option value="binance">Binance</option>
+                    <option value="bybit">Bybit</option>
+                    <option value="okx">OKX</option>
+                    <option value="cross">Cross</option>
+                    <option value="all">All</option>
+                </select>
+            </div>
+            <div id="signalsFeed"></div>
+        </div>
+
+        <!-- Gate Analytics -->
+        <div id="page-gate" class="page-content hidden">
+            <div id="gateTable"></div>
+        </div>
+
+        <!-- Multi-Timeframe -->
+        <div id="page-timeframe" class="page-content hidden">
+            <select id="mtfBotSelect" class="border rounded px-3 py-2 mb-4" onchange="loadMultiTimeframe()"></select>
+            <div id="multiTimeframe"></div>
+        </div>
+
+        <!-- Profit Monitor -->
+        <div id="page-profit" class="page-content hidden">
+            <div id="profitMonitor"></div>
+        </div>
+    </main>
+
+    <script>
+        const API = 'http://localhost:8081/api';
+        let refreshInterval;
+
+        // Page switching
+        function switchPage(page) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('page-' + page).classList.remove('hidden');
+            document.getElementById('pageSelect').value = page;
+            loadPage(page);
+        }
+
+        function loadPage(page) {
+            if (page === 'fleet') loadFleet();
+            else if (page === 'bot') loadBotList();
+            else if (page === 'signals') loadSignals();
+            else if (page === 'gate') loadGate();
+            else if (page === 'timeframe') loadMTFBotList();
+            else if (page === 'profit') loadProfit();
+        }
+
+        // API helper
+        async function api(path) {
+            const resp = await fetch(API + path);
+            if (!resp.ok) throw new Error(resp.statusText);
+            return resp.json();
+        }
+
+        // Formatters
+        const fmt = {
+            money: v => v >= 0 ? '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-$' + Math.abs(v).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+            pnl: v => (v >= 0 ? '+' : '') + v.toFixed(4),
+            pct: v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%',
+            time: ts => new Date(ts).toLocaleTimeString()
+        };
+
+        // Fleet Overview
+        async function loadFleet() {
+            try {
+                const fleet = await api('/fleet/summary');
+                document.getElementById('lastUpdate').textContent = 'Updated: ' + new Date(fleet.timestamp).toLocaleTimeString();
+                
+                document.getElementById('fleetMetrics').innerHTML = `
+                    <div class="metric-card"><div class="metric-label">Total Equity</div><div class="metric-value">${fmt.money(fleet.total_equity)}</div><div class="metric-label ${fleet.total_pnl >= 0 ? 'positive' : 'negative'}">${fmt.money(fleet.total_pnl)}</div></div>
+                    <div class="metric-card"><div class="metric-label">Open Positions</div><div class="metric-value">${fleet.total_open_positions}</div></div>
+                    <div class="metric-card"><div class="metric-label">Closed Trades</div><div class="metric-value">${fleet.total_closed_trades.toLocaleString()}</div></div>
+                    <div class="metric-card"><div class="metric-label">Bots Healthy</div><div class="metric-value">${fleet.bots_healthy}/${fleet.bots_total}</div></div>
+                    <div class="metric-card"><div class="metric-label">Status</div><div class="metric-value">${fleet.bots_healthy === fleet.bots_total ? '🟢 All Healthy' : '🟡 Degraded'}</div></div>
+                `;
+
+                // Bot Health
+                const bots = await api('/bots');
+                const botGroups = {};
+                for (const [key, data] of Object.entries(bots)) {
+                    if (!botGroups[data.bot]) botGroups[data.bot] = [];
+                    botGroups[data.bot].push(data);
+                }
+
+                let botHtml = '';
+                for (const [bot, tfs] of Object.entries(botGroups)) {
+                    botHtml += `<div class="bg-white rounded-lg border border-gray-200 p-4 mb-2">
+                        <h4 class="font-semibold">${bot.toUpperCase()}</h4>
+                        <div class="grid grid-cols-${tfs.length} gap-2 mt-2">`;
+                    for (const tf of tfs) {
+                        const wr = tf.win_rate ? (tf.win_rate * 100).toFixed(1) + '%' : '—';
+                        botHtml += `
+                            <div class="bg-gray-50 rounded p-2 text-center">
+                                <div class="text-sm text-gray-500">${tf.timeframe}</div>
+                                <div class="font-mono text-lg ${tf.pnl >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(tf.equity)}</div>
+                                <div class="text-xs ${tf.pnl >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.pnl(tf.pnl)}</div>
+                                <div class="text-xs">Open: ${tf.open_positions} | Closed: ${tf.closed_trades}</div>
+                                <div class="text-xs">WR: ${wr}</div>
+                            </div>`;
+                    }
+                    botHtml += `</div></div>`;
+                }
+                document.getElementById('botHealth').innerHTML = botHtml;
+
+                // Gate Verdicts
+                let gateHtml = '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">';
+                for (const [bot, v] of Object.entries(fleet.gate_verdicts)) {
+                    const colors = {
+                        'GRADUATE': 'bg-green-100 text-green-800',
+                        'PROMISING': 'bg-yellow-100 text-yellow-800',
+                        'NULL': 'bg-red-100 text-red-800',
+                        'NULL(≤control)': 'bg-red-100 text-red-800',
+                        'ACCUMULATING': 'bg-blue-100 text-blue-800'
+                    };
+                    const cls = colors[v] || 'bg-gray-100 text-gray-800';
+                    gateHtml += `<div class="${cls} px-3 py-2 rounded text-center text-sm font-medium">
+                        <div>${bot.toUpperCase()}</div>
+                        <div>${v}</div>
+                    </div>`;
+                }
+                gateHtml += '</div>';
+                document.getElementById('gateVerdicts').innerHTML = gateHtml;
+
+                // Signal Bus
+                const signals = await api('/signals?limit=20');
+                let signalHtml = '';
+                for (const s of signals) {
+                    const ts = new Date(s.timestamp * 1000).toLocaleTimeString();
+                    const cls = 'signal-' + s.signal_type.replace('_', '-');
+                    signalHtml += `<div class="signal-item ${cls} py-2 border-gray-200">
+                        <div class="flex justify-between text-sm">
+                            <span class="font-mono">${ts}</span>
+                            <span class="text-gray-500">${s.venue}</span>
+                        </div>
+                        <div class="text-xs text-gray-600 mt-1">${s.source} → ${s.signal_type}</div>
+                        <pre class="text-xs bg-gray-50 p-2 rounded mt-1 overflow-auto">${JSON.stringify(s.payload, null, 2)}</pre>
+                    </div>`;
+                }
+                document.getElementById('signalBus').innerHTML = signalHtml || '<p class="text-gray-500">No recent signals</p>';
+
+            } catch (e) {
+                console.error('Fleet load error:', e);
+            }
+        }
+
+        // Bot Deep Dive
+        async function loadBotList() {
+            try {
+                const bots = await api('/bots');
+                const baseBots = [...new Set(Object.values(bots).map(b => b.bot))].sort();
+                const sel = document.getElementById('botSelect');
+                sel.innerHTML = baseBots.map(b => `<option value="${b}">${b}</option>`).join('');
+                loadBotDetail();
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadBotDetail() {
+            const bot = document.getElementById('botSelect').value;
+            const tf = document.getElementById('tfSelect').value;
+            if (!bot) return;
+
+            try {
+                const detail = await api(`/bots/${bot}?timeframe=${tf}`);
+                const metrics = detail.metrics;
+                const positions = detail.positions || [];
+                const trades = await api(`/bots/${bot}/trades?timeframe=${tf}&limit=200`);
+                const pnl = await api(`/bots/${bot}/pnl?timeframe=${tf}`);
+                const control = await api(`/controls/${bot}?timeframe=${tf}`);
+
+                // Top metrics
+                document.getElementById('botDetail').innerHTML = `
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
+                        <div class="metric-card"><div class="metric-label">Equity</div><div class="metric-value ${metrics.pnl >= 0 ? 'positive' : 'negative'}">${fmt.money(metrics.equity)}</div><div class="metric-label ${metrics.pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(metrics.pnl)}</div></div>
+                        <div class="metric-card"><div class="metric-label">Open</div><div class="metric-value">${metrics.open_positions}</div></div>
+                        <div class="metric-card"><div class="metric-label">Closed</div><div class="metric-value">${metrics.closed_trades}</div></div>
+                        <div class="metric-card"><div class="metric-label">Win Rate</div><div class="metric-value">${metrics.win_rate ? fmt.pct(metrics.win_rate) : '—'}</div></div>
+                        <div class="metric-card"><div class="metric-label">Scans</div><div class="metric-value">${metrics.scans}</div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-white rounded-lg border border-gray-200 p-4">
+                            <h4 class="font-semibold mb-2">Open Positions</h4>
+                            <table>
+                                <thead><tr><th>Symbol</th><th>Side</th><th>Held (h)</th></tr></thead>
+                                <tbody>
+                                    ${positions.map(p => `<tr><td>${p.sym}</td><td>${p.side}</td><td>${p.held_h}</td></tr>`).join('') || '<tr><td colspan="3">None</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-200 p-4">
+                            <h4 class="font-semibold mb-2">P&L Breakdown</h4>
+                            <table>
+                                <tr><td>Total PnL</td><td class="${pnl.total_pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(pnl.total_pnl)}</td></tr>
+                                <tr><td>Fees</td><td>${pnl.total_fees.toFixed(4)}</td></tr>
+                                <tr><td>Basis</td><td class="${pnl.total_basis >= 0 ? 'positive' : 'negative'}">${pnl.total_basis.toFixed(4)}</td></tr>
+                                <tr><td>Funding</td><td class="${pnl.total_funding >= 0 ? 'positive' : 'negative'}">${pnl.total_funding.toFixed(4)}</td></tr>
+                                <tr><td>Closed Trades</td><td>${pnl.closed_trades}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+                        <h4 class="font-semibold mb-2">By Exit Reason</h4>
+                        <table>
+                            <thead><tr><th>Reason</th><th>Count</th><th>PnL</th><th>Fees</th><th>Basis</th></tr></thead>
+                            <tbody>
+                                ${Object.entries(pnl.by_reason || {}).map(([k, v]) => `<tr><td>${k}</td><td>${v.count}</td><td class="${v.pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(v.pnl)}</td><td>${v.fees.toFixed(4)}</td><td>${v.basis.toFixed(4)}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h4 class="font-semibold mb-2">Control Twin Comparison</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-medium">Real Bot</h5>
+                                <p>PnL: <span class="${metrics.pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(metrics.pnl)}</span></p>
+                                <p>Win Rate: ${metrics.win_rate ? fmt.pct(metrics.win_rate) : '—'}</p>
+                            </div>
+                            <div>
+                                <h5 class="font-medium">Control</h5>
+                                <p>PnL: <span class="${control.metrics.pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(control.metrics.pnl)}</span></p>
+                                <p>Win Rate: ${control.metrics.win_rate ? fmt.pct(control.metrics.win_rate) : '—'}</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 p-2 ${real_mean > ctrl_mean ? 'bg-green-50' : 'bg-red-50'} rounded">
+                            Beats Control: ${real_mean > ctrl_mean ? '✅ YES' : '❌ NO'} (Real: ${fmt.pnl(real_mean)} vs Control: ${fmt.pnl(ctrl_mean)})
+                        </div>
+                    </div>
+                `;
+
+                const real_mean = metrics.pnl / Math.max(metrics.closed_trades, 1);
+                const ctrl_mean = control.metrics.pnl / Math.max(control.metrics.closed_trades, 1);
+
+            } catch (e) {
+                console.error('Bot detail error:', e);
+                document.getElementById('botDetail').innerHTML = '<p class="text-red-500">Error loading bot detail</p>';
+            }
+        }
+
+        // Signals
+        async function loadSignals() {
+            try {
+                const type = document.getElementById('signalTypeFilter').value;
+                const venue = document.getElementById('venueFilter').value;
+                let url = '/signals?limit=100';
+                if (type) url += '&signal_type=' + type;
+                if (venue) url += '&venue=' + venue;
+                
+                const signals = await api(url);
+                let html = '<div class="space-y-2">';
+                for (const s of signals) {
+                    const ts = new Date(s.timestamp * 1000).toLocaleTimeString();
+                    html += `<div class="signal-item signal-${s.signal_type.replace('_', '-')} py-3 border-gray-200">
+                        <div class="flex justify-between text-sm">
+                            <span class="font-mono">${ts}</span>
+                            <span class="text-gray-500">${s.venue}</span>
+                        </div>
+                        <div class="text-xs text-gray-600 mt-1">${s.source} → ${s.signal_type}</div>
+                        <pre class="text-xs bg-gray-50 p-2 rounded mt-1 overflow-auto">${JSON.stringify(s.payload, null, 2)}</pre>
+                    </div>`;
+                }
+                document.getElementById('signalsFeed').innerHTML = html || '<p class="text-gray-500">No signals</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        // Gate Analytics
+        async function loadGate() {
+            try {
+                const gate = await api('/gate');
+                const detail = gate.verdicts || {};
+                let html = '<table class="w-full"><thead><tr><th>Bot</th><th>Verdict</th><th>Trades</th><th>Mean PnL</th><th>CI</th><th>Sharpe</th><th>DSR</th><th>Control</th><th>Beats</th></tr></thead><tbody>';
+                for (const [bot, d] of Object.entries(detail)) {
+                    const verdict = d.verdict || 'UNKNOWN';
+                    const colors = {'GRADUATE': 'bg-green-100 text-green-800', 'PROMISING': 'bg-yellow-100 text-yellow-800', 'NULL': 'bg-red-100 text-red-800', 'ACCUMULATING': 'bg-blue-100 text-blue-800'};
+                    const cls = colors[verdict] || 'bg-gray-100 text-gray-800';
+                    const beats = d.mean_pnl && d.control_mean && d.mean_pnl > d.control_mean;
+                    html += `<tr>
+                        <td class="font-medium">${bot.toUpperCase()}</td>
+                        <td><span class="${cls} px-2 py-1 rounded text-xs font-medium">${verdict}</span></td>
+                        <td>${d.n}</td>
+                        <td class="${d.mean_pnl >= 0 ? 'positive' : 'negative'}">${d.mean_pnl ? fmt.pnl(d.mean_pnl) : '—'}</td>
+                        <td>${d.ci_low ? '[' + fmt.pnl(d.ci_low) + ', ' + fmt.pnl(d.ci_high) + ']' : '—'}</td>
+                        <td>${d.sharpe ? d.sharpe.toFixed(3) : '—'}</td>
+                        <td>${d.dsr ? d.dsr.toFixed(2) : '—'}</td>
+                        <td>${d.control_mean ? fmt.pnl(d.control_mean) : '—'}</td>
+                        <td>${beats ? '✅' : '❌'}</td>
+                    </tr>`;
+                }
+                html += '</tbody></table>';
+                document.getElementById('gateTable').innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        // Multi-Timeframe
+        async function loadMTFBotList() {
+            try {
+                const bots = await api('/bots');
+                const baseBots = [...new Set(Object.values(bots).map(b => b.bot))].sort();
+                const sel = document.getElementById('mtfBotSelect');
+                sel.innerHTML = baseBots.map(b => `<option value="${b}">${b}</option>`).join('');
+                loadMultiTimeframe();
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadMultiTimeframe() {
+            const bot = document.getElementById('mtfBotSelect').value;
+            if (!bot) return;
+            try {
+                const timeframes = ['1h', '4h', '12h'];
+                let html = '<table class="w-full"><thead><tr><th>Timeframe</th><th>Equity</th><th>PnL</th><th>Open</th><th>Closed</th><th>Win Rate</th><th>Scans</th><th>Fee Drag</th><th>Basis Drag</th></tr></thead><tbody>';
+                for (const tf of timeframes) {
+                    const detail = await api(`/bots/${bot}?timeframe=${tf}`);
+                    const m = detail.metrics;
+                    const wr = m.win_rate ? fmt.pct(m.win_rate) : '—';
+                    const feeDrag = m.fee_drag_pct ? m.fee_drag_pct.toFixed(1) + '%' : '—';
+                    const basisDrag = m.basis_drag_pct ? m.basis_drag_pct.toFixed(1) + '%' : '—';
+                    html += `<tr>
+                        <td class="font-medium">${tf}</td>
+                        <td>${fmt.money(m.equity)}</td>
+                        <td class="${m.pnl >= 0 ? 'positive' : 'negative'}">${fmt.pnl(m.pnl)}</td>
+                        <td>${m.open_positions}</td>
+                        <td>${m.closed_trades}</td>
+                        <td>${wr}</td>
+                        <td>${m.scans}</td>
+                        <td>${feeDrag}</td>
+                        <td>${basisDrag}</td>
+                    </tr>`;
+                }
+                html += '</tbody></table>';
+                
+                // Add charts
+                html += `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+                        <canvas id="eqChart" height="200"></canvas>
+                        <canvas id="pnlChart" height="200"></canvas>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+                        <canvas id="wrChart" height="200"></canvas>
+                        <canvas id="dragChart" height="200"></canvas>
+                    </div>
+                `;
+                document.getElementById('multiTimeframe').innerHTML = html;
+
+                // Render charts
+                const labels = timeframes;
+                const eqData = timeframes.map(tf => (await api(`/bots/${bot}?timeframe=${tf}`)).metrics.equity);
+                const pnlData = timeframes.map(tf => (await api(`/bots/${bot}?timeframe=${tf}`)).metrics.pnl);
+                const wrData = timeframes.map(tf => (await api(`/bots/${bot}?timeframe=${tf}`)).metrics.win_rate || 0);
+                const feeData = timeframes.map(tf => (await api(`/bots/${bot}?timeframe=${tf}`)).metrics.fee_drag_pct || 0);
+                const basisData = timeframes.map(tf => (await api(`/bots/${bot}?timeframe=${tf}`)).metrics.basis_drag_pct || 0);
+
+                new Chart(document.getElementById('eqChart'), {
+                    type: 'bar', data: { labels, datasets: [{ label: 'Equity', data: eqData, backgroundColor: '#3b82f6' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Equity by Timeframe' } } }
+                });
+                new Chart(document.getElementById('pnlChart'), {
+                    type: 'bar', data: { labels, datasets: [{ label: 'PnL', data: pnlData, backgroundColor: pnlData.map(v => v >= 0 ? '#22c55e' : '#ef4444') }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'PnL by Timeframe' } } }
+                });
+                new Chart(document.getElementById('wrChart'), {
+                    type: 'bar', data: { labels, datasets: [{ label: 'Win Rate %', data: wrData.map(v => v * 100), backgroundColor: '#8b5cf6' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Win Rate by Timeframe' } } }
+                });
+                new Chart(document.getElementById('dragChart'), {
+                    type: 'bar', data: { 
+                        labels, datasets: [
+                            { label: 'Fee Drag %', data: feeData, backgroundColor: '#ef4444' },
+                            { label: 'Basis Drag %', data: basisData, backgroundColor: '#f97316' }
+                        ] 
+                    },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Drag Components' } } }
+                });
+
+            } catch (e) { console.error('MTF error:', e); }
+        }
+
+        // Profit Monitor
+        async function loadProfit() {
+            try {
+                const profit = await api('/profit');
+                let html = '<div class="space-y-4">';
+                
+                // Signals
+                html += '<h3 class="font-semibold">Confirmed Signals</h3>';
+                if (profit.signals?.length) {
+                    profit.signals.forEach(s => html += `<div class="bg-green-50 border-l-4 border-green-500 p-3">${s}</div>`);
+                } else {
+                    html += '<div class="bg-gray-50 p-3">No confirmed signals (all silent)</div>';
+                }
+
+                // Pending
+                if (profit.persist) {
+                    html += '<h3 class="font-semibold mt-4">Building Signals</h3>';
+                    for (const [key, count] of Object.entries(profit.persist)) {
+                        html += `<div class="bg-yellow-50 border-l-4 border-yellow-500 p-3">${key}: ${count}/3</div>`;
+                    }
+                }
+
+                // Near misses
+                if (profit.near) {
+                    html += '<h3 class="font-semibold mt-4">Near Misses</h3>';
+                    for (const [ch, desc] of Object.entries(profit.near)) {
+                        html += `<div class="bg-red-50 border-l-4 border-red-500 p-3">${ch}: ${desc}</div>`;
+                    }
+                }
+
+                // Base rates
+                html += '<h3 class="font-semibold mt-4">Channel Base Rates</h3>';
+                if (profit.stats) {
+                    const rows = Object.entries(profit.stats).map(([ch, v]) => 
+                        `<tr><td>${ch}</td><td>${v.cleared}</td><td>${v.confirmed}</td><td>${(v.confirmed / Math.max(v.cleared, 1) * 100).toFixed(1)}%</td></tr>`
+                    ).join('');
+                    html += `<table class="w-full"><thead><tr><th>Channel</th><th>Cleared</th><th>Confirmed</th><th>Rate</th></tr></thead><tbody>${rows}</tbody></table>`;
+                }
+
+                document.getElementById('profitMonitor').innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        // Auto-refresh
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                const page = document.getElementById('pageSelect').value;
+                loadPage(page);
+            }, 30000);
+        }
+
+        // Init
+        loadFleet();
+        startAutoRefresh();
+    </script>
+</body>
+</html>

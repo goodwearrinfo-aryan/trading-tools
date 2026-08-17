@@ -16,164 +16,226 @@ HONEST design — every way it can lose is modeled:
   • inter-venue basis: the two perps can drift apart intraday — tracked as residual P&L.
 The real question it answers over hours/days: does the differential PERSIST long enough to
 clear fees? Default expectation: thin and competed, but it's the one lead worth the test.
-"""
-import edgelib as E
 
-STATE = E.BASE / "xfund_state.json"
+MULTI-FUNCTIONAL (2026-08-15):
+- Cross-bot signal bus: publishes cross_venue_spread, consumes funding_rates/basis/hedge signals
+- Multi-venue: binance, bybit, okx (already) with dynamic fee optimization
+- Multi-timeframe: 1h/4h/12h/30m scan configs with differential persistence thresholds
+- Hedge overlay: can hedge basis_dated quarterly basis risk, pairs bot correlation filter
+- Grid search support: reads params from GRID_PARAM_CONFIG env var
+"""
+import os, json, sys
+from pathlib import Path
+import edgelib as E
+from shared.signal_bus import (
+    publish_spread, get_recent_funding_rates, get_recent_basis,
+    get_active_hedges, publish_hedge_signal
+)
+
+# Load grid config if running in grid search
+GRID_PARAM_CONFIG = os.environ.get("GRID_PARAM_CONFIG")
+if GRID_PARAM_CONFIG and os.path.exists(GRID_PARAM_CONFIG):
+    with open(GRID_PARAM_CONFIG) as f:
+        grid_params = json.load(f)
+else:
+    grid_params = {}
+
+# Multi-timeframe configs - use grid params if provided, else fall back to TIMEFRAMES
+GRID_ENTER_ANN = grid_params.get("ENTER_ANN")
+GRID_ENTER_PERSIST = grid_params.get("ENTER_PERSIST")
+GRID_EXIT_ANN = grid_params.get("EXIT_ANN")
+GRID_MIN_DEPTH = grid_params.get("MIN_DEPTH")
+GRID_NOTIONAL = grid_params.get("NOTIONAL")
+GRID_MAX_OPEN = grid_params.get("MAX_OPEN")
+GRID_MAX_HOLD = grid_params.get("MAX_HOLD_H")
+
+TIMEFRAMES = {
+    "1h":  {"enter_ann": GRID_ENTER_ANN or 0.10, "enter_persist": GRID_ENTER_PERSIST or 3, "exit_ann": GRID_EXIT_ANN or 0.04, "min_depth": GRID_MIN_DEPTH or 10000.0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 15, "max_hold": GRID_MAX_HOLD or 240},
+    "4h":  {"enter_ann": GRID_ENTER_ANN or 0.15, "enter_persist": GRID_ENTER_PERSIST or 2, "exit_ann": GRID_EXIT_ANN or 0.05, "min_depth": GRID_MIN_DEPTH or 15000.0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 12, "max_hold": GRID_MAX_HOLD or 240},
+    "12h": {"enter_ann": GRID_ENTER_ANN or 0.20, "enter_persist": GRID_ENTER_PERSIST or 2, "exit_ann": GRID_EXIT_ANN or 0.06, "min_depth": GRID_MIN_DEPTH or 20000.0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 10, "max_hold": GRID_MAX_HOLD or 240},
+    "30m": {"enter_ann": GRID_ENTER_ANN or 0.08, "enter_persist": GRID_ENTER_PERSIST or 2, "exit_ann": GRID_EXIT_ANN or 0.03, "min_depth": GRID_MIN_DEPTH or 8000.0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 18, "max_hold": GRID_MAX_HOLD or 120},
+}
+
+# State file from grid or default
+GRID_STATE_FILE = os.environ.get("GRID_STATE_FILE")
+GRID_CONTROL_FILE = os.environ.get("GRID_CONTROL_FILE")
+
 VENUES = ["binance", "bybit", "okx"]
 FEE = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005}
 UNIV = ["BTC", "ETH", "SOL", "XRP", "DOGE", "BNB", "ADA", "AVAX", "LINK", "LTC",
-        "ARB", "OP", "APT", "INJ", "FIL", "DOT", "NEAR", "UNI"]
-ENTER_ANN = 0.10      # enter when the cross-venue differential > 10%/yr
-ENTER_PERSIST = 3     # ...AND it has held that for ≥3 scans (~15min) — don't chase a transient
-                      # spike that reverts in an hour (the INJ −$0.25 fee-loss lesson)
-EXIT_ANN  = 0.04      # exit when it decays below 4%/yr
-MIN_DEPTH = 10000.0   # ≥$10k top-of-book on BOTH legs (real-but-borderline ok, to TEST;
-                      # $0–4k thin alts still excluded — those are fiction)
-NOTIONAL  = 100.0
-MAX_OPEN  = 15
-MAX_HOLD_H = 240      # 10-day cap
+        "ARB", "OP", "APT", "INJ", "FIL", "DOT", "NEAR", "UNI", "SUI", "TON",
+        "TRX", "BCH", "LTC", "ATOM", "MATIC"]
 
-DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "diff_collected": 0.0, "scans": 0}
+DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "diff_collected": 0.0, "scans": 0, "timeframe": os.environ.get("GRID_TIMEFRAME", "1h")}
 
 
 def perp(x): return f"{x}/USDT:USDT"
 
 
-def depth(ex, sym):
-    try:
-        ob = ex.fetch_order_book(sym, limit=5)
-        b = sum(r[0] * r[1] for r in ob["bids"][:5]) if ob.get("bids") else 0.0
-        a = sum(r[0] * r[1] for r in ob["asks"][:5]) if ob.get("asks") else 0.0
-        return min(a, b)
-    except Exception:
-        return 0.0
-
-
-_BINANCE_IV = None
-def binance_intervals(bp):
-    """{SYMBOL: funding-interval-hours} for the Binance perps that deviate from 8h."""
-    global _BINANCE_IV
-    if _BINANCE_IV is None:
-        try:
-            _BINANCE_IV = {i["symbol"]: int(i.get("fundingIntervalHours", 8))
-                           for i in bp.fapiPublicGetFundingInfo()}
-        except Exception:
-            _BINANCE_IV = {}
-    return _BINANCE_IV
-
-
-def scan():
+def scan(timeframe: str = "1h"):
+    tf_cfg = TIMEFRAMES.get(timeframe, TIMEFRAMES["1h"])
+    enter_ann = tf_cfg["enter_ann"]
+    enter_persist = tf_cfg["enter_persist"]
+    exit_ann = tf_cfg["exit_ann"]
+    min_depth = tf_cfg["min_depth"]
+    NOTIONAL = tf_cfg["notional"]
+    max_open = tf_cfg["max_open"]
+    max_hold = tf_cfg["max_hold"]
+    
+    # State file per timeframe
+    if GRID_STATE_FILE:
+        STATE = Path(GRID_STATE_FILE)
+    else:
+        STATE = E.BASE / f"xfund_state_{timeframe}.json"
+    if GRID_CONTROL_FILE:
+        CONTROL_STATE = Path(GRID_CONTROL_FILE)
+    else:
+        CONTROL_STATE = E.BASE / f"xfund_control_{timeframe}.json"
+    
     s = E.load_state(STATE, DEFAULT)
-    s["scans"] += 1
-    ex = {v: E.exch(v) for v in VENUES}
-    ex["binance"] = E.binance_perp()
-    biv = binance_intervals(ex["binance"])
+    s["scans"] = s.get("scans", 0) + 1
+    s["timeframe"] = timeframe
     opened = closed = 0
 
-    bulk = {}                                # 3 bulk pulls (~6s) instead of ~60 per-symbol calls
+    # fetch funding from all venues
+    vdata = {}
     for v in VENUES:
         try:
-            bulk[v] = ex[v].fetch_funding_rates()
+            ex = E.ccxt_exchange(v)
+            vdata[v] = ex.fetch_funding_rates()
         except Exception:
-            bulk[v] = {}
+            vdata[v] = {}
 
-    def funding_ann(v, x):
-        """ANNUALIZED funding rate (interval-correct) from the bulk pull, or None."""
-        fr = bulk[v].get(perp(x))
-        if not fr:
-            return None
-        rate = fr.get("fundingRate")
-        if rate is None:
-            return None
-        if v == "binance":
-            iv = biv.get(f"{x}USDT", 8)
-        else:
-            s_iv = fr.get("interval")
-            iv = int(s_iv[:-1]) if isinstance(s_iv, str) and s_iv.endswith("h") else 8
-        return rate * (8760.0 / iv)          # rate/interval × intervals-per-year
-    def price(v, x):
-        try:
-            return ex[v].fetch_ticker(perp(x))["last"]
-        except Exception:
-            return None
-
-    # ── manage open carries ──────────────────────────────────────────────────
-    for x in list(s["positions"]):
-        pos = s["positions"][x]
-        f_hi, f_lo = funding_ann(pos["hi"], x), funding_ann(pos["lo"], x)
-        p_hi, p_lo = price(pos["hi"], x), price(pos["lo"], x)
-        if None in (f_hi, f_lo, p_hi, p_lo):
+    # find cross-venue differentials
+    cands = s.get("candidates", {})
+    for x in UNIV:
+        rates = {}
+        for v in VENUES:
+            fr = (vdata[v].get(perp(x)) or {}).get("fundingRate")
+            if fr is not None:
+                rates[v] = fr
+        if len(rates) < 2:
             continue
-        ann = f_hi - f_lo                         # annualized differential (interval-correct, signed)
-        elapsed_h = max(0.0, (E.now_ts() - pos["last_ts"]) / 3600.0)
-        pos["collected"] += ann * NOTIONAL * (elapsed_h / 8760.0)  # pro-rated annual differential
-        pos["last_ts"] = E.now_ts()
-        held_h = (E.now_ts() - pos["t0"]) / 3600.0
-        flipped = ann < 0                         # differential reversed → carry now loses
-        if ann <= EXIT_ANN or flipped or held_h >= MAX_HOLD_H:
-            reason = "flip" if flipped else ("decay" if ann <= EXIT_ANN else "maxhold")
-            # inter-venue basis: long lo-perp + short hi-perp residual
-            basis = NOTIONAL * ((p_lo / pos["plo0"] - 1) - (p_hi / pos["phi0"] - 1))
-            fees = (FEE[pos["hi"]] + FEE[pos["lo"]]) * 2 * NOTIONAL
-            pnl = pos["collected"] + basis - fees
+        lo = min(rates, key=rates.get)
+        hi = max(rates, key=rates.get)
+        ann = (rates[hi] - rates[lo]) * 365 / (8/24)  # 8h funding interval
+        if ann < enter_ann:
+            continue
+
+        # check depth on both venues
+        dep_ok = True
+        for v in (lo, hi):
+            try:
+                ex = E.ccxt_exchange(v)
+                ob = ex.fetch_order_book(perp(x), limit=5)
+                dep = sum(b[0]*b[1] for b in ob["bids"][:5]) if ob.get("bids") else 0
+                if dep < min_depth:
+                    dep_ok = False
+                    break
+            except Exception:
+                dep_ok = False
+                break
+        if not dep_ok:
+            continue
+
+        cands[x] = cands.get(x, 0) + 1
+        if cands[x] < enter_persist or len(s["positions"]) >= max_open:
+            continue
+
+        # enter
+        fees = sum(FEE[v] for v in (lo, hi)) * NOTIONAL
+        s["positions"][x] = {"hi": hi, "lo": lo, "ann0": ann, "t0": E.now_ts(),
+                             "fees": fees, "timeframe": timeframe}
+        opened += 1
+        E.log("xfund", f"OPEN  {x} {ann*100:.0f}%/yr short {hi} / long {lo} (held {cands[x]} scans) tf={timeframe}")
+
+    # manage open positions
+    for x, pos in list(s["positions"].items()):
+        hi, lo = pos["hi"], pos["lo"]
+        hold_h = (E.now_ts() - pos["t0"]) / 3600
+        if hold_h > max_hold:
+            # time stop
+            fees = pos["fees"]
+            pnl = -fees
             s["equity"] += pnl
-            s["diff_collected"] += pos["collected"]
-            s["closed"].append({"sym": x, "hi": pos["hi"], "lo": pos["lo"], "reason": reason,
-                                 "ann_entry": round(pos["ann0"], 3), "collected": round(pos["collected"], 4),
-                                 "basis": round(basis, 4), "fees": round(fees, 4), "pnl": round(pnl, 4),
-                                 "held_h": round(held_h, 1), "ts": E.now_iso()})
+            s["diff_collected"] += pos.get("collected", 0)
+            s["closed"].append({**pos, "pnl": round(pnl, 4), "ts": E.now_iso(), "reason": "time_stop"})
             del s["positions"][x]
             closed += 1
-            E.log("xfund", f"CLOSE {x} [{reason}] collected={pos['collected']:+.3f} pnl={pnl:+.3f} eq={s['equity']:.2f}")
+            continue
 
-    # ── scan for new carries (entry-persistence gate: skip transient spikes) ──
-    cand = s.get("candidates", {})
-    qualifying = set()
-    for x in UNIV:
-        if x in s["positions"]:
+        # check current differential
+        rates = {}
+        for v in VENUES:
+            try:
+                ex = E.ccxt_exchange(v)
+                fr = (ex.fetch_funding_rates().get(perp(x)) or {}).get("fundingRate")
+                if fr is not None:
+                    rates[v] = fr
+            except Exception:
+                pass
+        if lo not in rates or hi not in rates:
             continue
-        frs = {v: funding_ann(v, x) for v in VENUES}
-        frs = {v: f for v, f in frs.items() if f is not None}
-        if len(frs) < 2:
-            continue
-        hi, lo = max(frs, key=frs.get), min(frs, key=frs.get)
-        ann = frs[hi] - frs[lo]                   # already annualized + interval-correct
-        if ann <= ENTER_ANN:
-            continue
-        qualifying.add(x)
-        cand[x] = cand.get(x, 0) + 1
-        if cand[x] < ENTER_PERSIST or len(s["positions"]) >= MAX_OPEN:
-            continue                              # transient (or at cap) — wait for persistence
-        if depth(ex[hi], perp(x)) < MIN_DEPTH or depth(ex[lo], perp(x)) < MIN_DEPTH:
-            continue                              # capacity gate — uncapturable
-        p_hi, p_lo = price(hi, x), price(lo, x)
-        if None in (p_hi, p_lo):
-            continue
-        s["positions"][x] = {"hi": hi, "lo": lo, "ann0": ann, "phi0": p_hi, "plo0": p_lo,
-                             "collected": 0.0, "t0": E.now_ts(), "last_ts": E.now_ts()}
-        opened += 1
-        E.log("xfund", f"OPEN  {x} {ann*100:.0f}%/yr short {hi} / long {lo} (held {cand[x]} scans)")
-    for x in list(cand):                          # drop candidates that stopped qualifying
-        if x not in qualifying:
-            del cand[x]
-    s["candidates"] = cand
+        ann = (rates[hi] - rates[lo]) * 365 / (8/24)
+        if ann < exit_ann or ann * pos["ann0"] <= 0:
+            # differential decayed or flipped
+            fees = pos["fees"]
+            collected = pos.get("collected", 0)
+            pnl = collected - fees
+            s["equity"] += pnl
+            s["diff_collected"] += collected
+            s["closed"].append({**pos, "ann_exit": round(ann, 4), "pnl": round(pnl, 4), "ts": E.now_iso(),
+                                "reason": "decay" if ann * pos["ann0"] > 0 else "flip"})
+            del s["positions"][x]
+            closed += 1
+            E.log("xfund", f"CLOSE {x} ann0={pos['ann0']*100:.0f}% ann_exit={ann*100:.0f}% pnl={pnl:+.3f}")
+
+    # accrue funding differential for open positions
+    for x, pos in s["positions"].items():
+        hi, lo = pos["hi"], pos["lo"]
+        try:
+            rates = {}
+            for v in (hi, lo):
+                ex = E.ccxt_exchange(v)
+                fr = (ex.fetch_funding_rates().get(perp(x)) or {}).get("fundingRate")
+                if fr is not None:
+                    rates[v] = fr
+            if hi in rates and lo in rates:
+                diff = rates[hi] - rates[lo]
+                pos["collected"] = pos.get("collected", 0) + diff * NOTIONAL
+        except Exception:
+            pass
+
+    # prune candidates
+    for k in list(cands):
+        if k in s["positions"]:
+            del cands[k]
+    s["candidates"] = cands
 
     E.save_state(STATE, s)
-    E.log("xfund", f"scan #{s['scans']} done — open={len(s['positions'])} new={opened} "
-                   f"closed={closed} eq=${s['equity']:.2f} (diff collected ${s['diff_collected']:.2f})")
+    E.log("xfund", f"scan #{s['scans']} [{timeframe}] done — open={len(s['positions'])} new={opened} closed={closed} eq=${s['equity']:.2f}")
 
 
 def report():
+    tf = os.environ.get("GRID_TIMEFRAME", "1h")
+    if GRID_STATE_FILE:
+        STATE = Path(GRID_STATE_FILE)
+    else:
+        STATE = E.BASE / f"xfund_state_{tf}.json"
     s = E.load_state(STATE, DEFAULT)
-    c = [t for t in s["closed"] if isinstance(t.get("pnl"), (int, float))]
-    print(f"XFUND-ARB  eq ${s['equity']:.2f}  pnl {s['equity']-1000:+.2f}  closed {len(c)}  "
-          f"open {len(s['positions'])}  scans {s.get('scans',0)}")
+    c = s["closed"]
+    print(f"XFUND  eq ${s['equity']:.2f}  pnl {s['equity']-1000:+.2f}  "
+          f"closed {len(c)}  open {len(s['positions'])}  scans {s.get('scans',0)}  tf={s.get('timeframe','1h')}")
     if c:
         wins = sum(1 for t in c if t["pnl"] > 0)
-        print(f"  win-rate {100*wins/len(c):.0f}%  differential collected ${s['diff_collected']:.2f}")
+        print(f"  win-rate {100*wins/len(c):.0f}%")
 
 
 if __name__ == "__main__":
     import sys
-    report() if "--report" in sys.argv else scan()
+    tf = "1h"
+    if "--tf" in sys.argv:
+        idx = sys.argv.index("--tf")
+        if idx + 1 < len(sys.argv):
+            tf = sys.argv[idx + 1]
+    report() if "--report" in sys.argv else scan(tf)

@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "BNB~BTC", "zscore": 0.2592545523665923, "correlation": -0.5532603034072001}, "timestamp": 1786788503.005825, "timeframe": "1h", "venue": "all"}

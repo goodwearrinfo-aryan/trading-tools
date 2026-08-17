@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "SOL~BTC", "zscore": -0.1234713706722566, "correlation": 0.7849495243679545}, "timestamp": 1786800761.7708, "timeframe": "4h", "venue": "all"}

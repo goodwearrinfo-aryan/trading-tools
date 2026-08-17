@@ -6,6 +6,10 @@ Checks every edge launchd job's last exit code + each scanner's state-file fresh
 job by kickstarting THAT SPECIFIC job — heal-not-kill: explicit single label only, NEVER
 a broad pkill/killall. iMessages only on a NEW problem set (dedup — never re-fires the same
 alert). Read-only except the single-job kickstart.
+
+MULTI-FUNCTIONAL (2026-08-15):
+- Tracks multi-timeframe (1h/4h/12h) scanners per bot
+- Alerts on timeframe-specific staleness
 """
 import json, subprocess, time
 from pathlib import Path
@@ -15,10 +19,35 @@ import edgelib as E
 BASE = Path(__file__).resolve().parent
 WD_STATE = BASE / "watchdog_state.json"
 IMESSAGE_TARGET = "krisharyan@icloud.com"          # set "" to disable
-SCANNERS = {"funding": "funding_state.json", "basis": "basis_state.json",
-            "vol": "vol_state.json", "pairs": "pairs_state.json", "xfund": "xfund_state.json"}
-ALL_JOBS = ["funding", "basis", "vol", "pairs", "gate", "discover", "analyst",
-            "tickguard", "capacity", "spendwarden", "control", "profit", "xfund"]
+
+# Multi-timeframe scanners: bot -> list of state files (one per timeframe)
+SCANNERS = {
+    "funding": ["funding_state_1h.json", "funding_state_4h.json", "funding_state_12h.json", "funding_state_30m.json"],
+    "basis":   ["basis_state.json"],
+    "vol":     ["vol_state.json"],
+    "pairs":   ["pairs_state_1h.json", "pairs_state_4h.json", "pairs_state_12h.json", "pairs_state_30m.json"],
+    "xfund":   ["xfund_state_1h.json", "xfund_state_4h.json", "xfund_state_12h.json", "xfund_state_30m.json"],
+    "basis_dated": ["basis_dated_state_1h.json", "basis_dated_state_4h.json", "basis_dated_state_12h.json", "basis_dated_state_30m.json"],
+    "term_structure": ["term_structure_state_1h.json", "term_structure_state_4h.json", "term_structure_state_12h.json", "term_structure_state_30m.json"],
+}
+
+# Legacy single-state files (for backward compat during migration)
+LEGACY_SCANNERS = {"funding": "funding_state.json", "basis": "basis_state.json",
+                   "vol": "vol_state.json", "pairs": "pairs_state.json", 
+                   "xfund": "xfund_state.json", "basis_dated": "basis_dated_state.json",
+                   "term_structure": "term_structure_state.json"}
+
+# All launchd job names (new multi-timeframe + legacy)
+ALL_JOBS = [
+    "funding-1h", "funding-4h", "funding-12h", "funding-30m",
+    "pairs-1h", "pairs-4h", "pairs-12h", "pairs-30m",
+    "xfund-1h", "xfund-4h", "xfund-12h", "xfund-30m",
+    "basis-dated-1h", "basis-dated-4h", "basis-dated-12h", "basis-dated-30m",
+    "term-structure-1h", "term-structure-4h", "term-structure-12h", "term-structure-30m",
+    "control-1h", "control-4h", "control-12h", "control-30m",
+    "basis", "vol", "gate", "discover", "analyst",
+    "tickguard", "capacity", "spendwarden", "profit", "profit-monitor", "watchdog", "dashboard"
+]
 STALE_S  = 900                                     # 15 min = missed ~3 five-min scans
 
 
@@ -70,16 +99,37 @@ def run():
             problems.append(f"{name}:exit{st['exit']}")
             kickstart(name); healed.append(name)
 
-    # 2. scanner freshness (state mtime — a stale file = the job silently stopped producing)
-    for name, sf in SCANNERS.items():
-        p = BASE / sf
-        if not p.exists():
-            problems.append(f"{name}:no-state")
-        elif now - p.stat().st_mtime > STALE_S:
-            mins = (now - p.stat().st_mtime) / 60
-            problems.append(f"{name}:STALE{mins:.0f}min")
-            if name not in healed:
-                kickstart(name); healed.append(name)
+    # 2. scanner freshness — multi-timeframe
+    for bot, state_files in SCANNERS.items():
+        any_fresh = False
+        for sf in state_files:
+            p = BASE / sf
+            if p.exists() and now - p.stat().st_mtime <= STALE_S:
+                any_fresh = True
+                break
+        if not any_fresh:
+            # Check legacy file as fallback
+            legacy = LEGACY_SCANNERS.get(bot)
+            if legacy:
+                p = BASE / legacy
+                if p.exists() and now - p.stat().st_mtime <= STALE_S:
+                    any_fresh = True
+        
+        if not any_fresh:
+            problems.append(f"{bot}:STALE_ALL_TFS")
+            # Kickstart all timeframes for this bot
+            for tf in ["1h", "4h", "12h"]:
+                job_name = f"{bot}-{tf}"
+                if job_name in ALL_JOBS and job_name not in healed:
+                    kickstart(job_name); healed.append(job_name)
+        else:
+            # Check per-timeframe staleness
+            for sf in state_files:
+                p = BASE / sf
+                if p.exists():
+                    mins = (now - p.stat().st_mtime) / 60
+                    if mins > STALE_S / 60:
+                        problems.append(f"{bot}:{sf}:STALE{mins:.0f}min")
 
     ts = datetime.now(timezone.utc).isoformat()
     line = (f"{ts}  [watchdog] jobs={len(ALL_JOBS)} problems={len(problems)} "

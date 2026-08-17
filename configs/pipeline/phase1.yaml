@@ -1,0 +1,84 @@
+# Universal Edge Discovery Pipeline - Phase 1 Config
+# Wider barriers for balanced label distribution
+
+symbols:
+  - "BTC/USDT"
+  - "ETH/USDT"
+  - "ATOM/USDT"
+  - "SOL/USDT"
+  - "BNB/USDT"
+  - "XRP/USDT"
+  - "ADA/USDT"
+  - "DOGE/USDT"
+  - "MATIC/USDT"
+  - "AVAX/USDT"
+
+timeframe: "15m"
+lookback_days: 30
+
+label:
+  tp_mult: 0.03        # 3% take-profit
+  sl_mult: 0.03        # 3% stop-loss
+  horizon_bars: 32     # 8 hours (32 * 15m)
+
+cv:
+  n_splits: 5
+  purge_hours: 24
+  embargo_hours: 4
+
+features:
+  windows: [5, 10, 20, 50]
+  include_microstructure: true
+
+models:
+  lightgbm:
+    n_estimators: 200
+    max_depth: 5
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 20
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+  catboost:
+    iterations: 500
+    depth: 5
+    learning_rate: 0.05
+    l2_leaf_reg: 3
+    random_seed: 42
+    verbose: False
+    thread_count: -1
+  tabnet:
+    n_d: 64
+    n_a: 64
+    n_steps: 3
+    gamma: 1.3
+    lambda_sparse: 1e-3
+    optimizer_fn: "adam"
+    optimizer_params: {"lr": 0.02}
+    mask_type: "entmax"
+    verbose: 0
+
+ensemble:
+  optuna_trials: 50
+  blend_method: "logistic"
+  cv_folds: 5
+
+risk:
+  daily_loss_limit: 0.03
+  max_drawdown: 0.10
+  per_trade_risk: 0.02
+  kelly_fraction: 0.33
+  max_positions: 10
+  max_hold_hours: 4
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "edge-discovery-phase1"
+
+data:
+  cache_dir: "./data_cache"
+  exchange: "binance"
+  market_type: "future"

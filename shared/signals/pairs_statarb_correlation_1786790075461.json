@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "BCH~LTC", "zscore": -0.11209605206668158, "correlation": 0.7906199849966278}, "timestamp": 1786790075.461998, "timeframe": "12h", "venue": "all"}

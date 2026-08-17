@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "NEAR~SOL", "zscore": 0.20034385568792046, "correlation": -0.26527364349618815}, "timestamp": 1786805805.856564, "timeframe": "1h", "venue": "all"}

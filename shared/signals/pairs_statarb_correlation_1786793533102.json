@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "LTC~BTC", "zscore": -0.7743193009766141, "correlation": 0.8207308503566352}, "timestamp": 1786793533.10291, "timeframe": "12h", "venue": "all"}

@@ -1,0 +1,36 @@
+{
+  "positions": {
+    "COW/USDT:USDT": {
+      "sign": -1,
+      "ann0": 0.05475000000000001,
+      "pp0": 0.1255,
+      "sp0": 0.1292,
+      "depth": 53246,
+      "funding": 1.297837104244823,
+      "t0": 1786861902.393247,
+      "last_ts": 1786968464.930902
+    }
+  },
+  "closed": [
+    {
+      "sym": "XRP/USDT:USDT",
+      "ann_entry": 0.0655467,
+      "ann_exit": 0.0028798499999999998,
+      "reason": "flip",
+      "funding": 0.0058,
+      "basis": -0.0306,
+      "fees": 0.2,
+      "pnl": -0.2248,
+      "held_h": 5.3,
+      "ts": "2026-08-17T03:41:44.405726+00:00"
+    }
+  ],
+  "equity": 999.7752113486154,
+  "funding_collected": 0.005807232524264628,
+  "scans": 363,
+  "candidates": {
+    "ACE/USDT:USDT": 363,
+    "GPS/USDT:USDT": 26
+  },
+  "timeframe": "1h"
+}

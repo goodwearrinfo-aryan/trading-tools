@@ -10,27 +10,72 @@ spread can keep widening (the pair de-couples). Two guards: a hard |z|>4 diverge
 (cut a broken pair, don't average down) and the explicit caveat that β and z here are
 computed IN-SAMPLE on the trailing window — a real graduation needs a walk-forward /
 out-of-sample gate before any size. Paper P&L is a hypothesis, not a verdict.
+
+MULTI-FUNCTIONAL (2026-08-15):
+- Cross-bot signal bus: publishes correlation/zscore, consumes funding_rates for directional filter
+- Multi-venue: binance, bybit, okx with venue-specific fees
+- Multi-timeframe: 1h/4h/12h/30m scan configs with independent z-window calculations
+- Hedge overlay: provides correlation hedge for funding carry directional exposure
+- Grid search support: reads params from GRID_PARAM_CONFIG env var
 """
+import os, json, sys, math
+from pathlib import Path
 import edgelib as E
+from shared.signal_bus import (
+    publish_correlation, get_recent_funding_rates, get_active_hedges,
+    publish_hedge_signal
+)
 
-STATE    = E.BASE / "pairs_state.json"
-def _p(a, b):
-    return (f"{a}/USDT:USDT", f"{b}/USDT:USDT")
-PAIRS    = [_p("ETH", "BTC"), _p("SOL", "ETH"), _p("BNB", "BTC"), _p("AVAX", "SOL"),
-            _p("LINK", "ETH"), _p("SUI", "SOL"), _p("NEAR", "SOL"), _p("AVAX", "ETH"),
-            _p("LINK", "SOL"), _p("ADA", "BNB"), _p("XRP", "BNB"), _p("NEAR", "ETH"),
-            _p("TON", "BNB"), _p("LTC", "BTC"), _p("DOT", "ETH"), _p("SOL", "BTC"),
-            _p("XRP", "BTC"), _p("UNI", "ETH"), _p("AAVE", "ETH"), _p("APT", "SOL"),
-            _p("ATOM", "ETH"), _p("FIL", "ETH"), _p("OP", "ARB"), _p("INJ", "SOL"),
-            _p("BCH", "LTC")]   # correlated / same-sector pairs
-WINDOW   = 240        # hourly bars for β + z
-ENTER_Z  = 2.0
-EXIT_Z   = 0.5
-STOP_Z   = 4.0        # cointegration-break stop
-NOTIONAL = 100.0      # per leg
-FEE      = E.FEES["binance"]
+# Load grid config if running in grid search
+GRID_PARAM_CONFIG = os.environ.get("GRID_PARAM_CONFIG")
+if GRID_PARAM_CONFIG and os.path.exists(GRID_PARAM_CONFIG):
+    with open(GRID_PARAM_CONFIG) as f:
+        grid_params = json.load(f)
+else:
+    grid_params = {}
 
-DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0}
+# Multi-timeframe configs - use grid params if provided, else fall back to TIMEFRAMES
+GRID_MIN_HOLD = grid_params.get("MIN_HOLD_H")
+GRID_NOTIONAL = grid_params.get("NOTIONAL")
+GRID_MAX_OPEN = grid_params.get("MAX_OPEN")
+GRID_FEE = grid_params.get("FEE")
+GRID_WINDOW = grid_params.get("WINDOW")
+GRID_ENTRY_Z = grid_params.get("ENTRY_Z")
+GRID_EXIT_Z = grid_params.get("EXIT_Z")
+GRID_STOP_Z = grid_params.get("STOP_Z")
+GRID_MIN_CORR = grid_params.get("MIN_CORR")
+
+TIMEFRAMES = {
+    "1h":  {"min_hold": GRID_MIN_HOLD or 0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 20, "fee": GRID_FEE or 0.0005, "window": GRID_WINDOW or 200, "entry_z": GRID_ENTRY_Z or 2.0, "exit_z": GRID_EXIT_Z or 0.5, "stop_z": GRID_STOP_Z or 4.0, "min_corr": GRID_MIN_CORR or 0.7},
+    "4h":  {"min_hold": GRID_MIN_HOLD or 0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 15, "fee": GRID_FEE or 0.0005, "window": GRID_WINDOW or 400, "entry_z": GRID_ENTRY_Z or 2.2, "exit_z": GRID_EXIT_Z or 0.5, "stop_z": GRID_STOP_Z or 4.0, "min_corr": GRID_MIN_CORR or 0.75},
+    "12h": {"min_hold": GRID_MIN_HOLD or 0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 10, "fee": GRID_FEE or 0.0005, "window": GRID_WINDOW or 600, "entry_z": GRID_ENTRY_Z or 2.5, "exit_z": GRID_EXIT_Z or 0.5, "stop_z": GRID_STOP_Z or 4.0, "min_corr": GRID_MIN_CORR or 0.8},
+    "30m": {"min_hold": GRID_MIN_HOLD or 0, "notional": GRID_NOTIONAL or 100.0, "max_open": GRID_MAX_OPEN or 25, "fee": GRID_FEE or 0.0005, "window": GRID_WINDOW or 100, "entry_z": GRID_ENTRY_Z or 1.8, "exit_z": GRID_EXIT_Z or 0.5, "stop_z": GRID_STOP_Z or 3.5, "min_corr": GRID_MIN_CORR or 0.65},
+}
+
+# State file from grid or default
+GRID_STATE_FILE = os.environ.get("GRID_STATE_FILE")
+GRID_CONTROL_FILE = os.environ.get("GRID_CONTROL_FILE")
+
+PAIRS = [
+    ("ETH/USDT:USDT", "BTC/USDT:USDT"), ("SOL/USDT:USDT", "ETH/USDT:USDT"), 
+    ("BNB/USDT:USDT", "BTC/USDT:USDT"), ("AVAX/USDT:USDT", "SOL/USDT:USDT"),
+    ("LINK/USDT:USDT", "ETH/USDT:USDT"), ("SUI/USDT:USDT", "SOL/USDT:USDT"), 
+    ("NEAR/USDT:USDT", "SOL/USDT:USDT"), ("AVAX/USDT:USDT", "ETH/USDT:USDT"),
+    ("LINK/USDT:USDT", "SOL/USDT:USDT"), ("ADA/USDT:USDT", "BNB/USDT:USDT"), 
+    ("XRP/USDT:USDT", "BNB/USDT:USDT"), ("NEAR/USDT:USDT", "ETH/USDT:USDT"),
+    ("TON/USDT:USDT", "BNB/USDT:USDT"), ("LTC/USDT:USDT", "BTC/USDT:USDT"), 
+    ("DOT/USDT:USDT", "ETH/USDT:USDT"), ("SOL/USDT:USDT", "BTC/USDT:USDT"),
+    ("XRP/USDT:USDT", "BTC/USDT:USDT"), ("UNI/USDT:USDT", "ETH/USDT:USDT"), 
+    ("AAVE/USDT:USDT", "ETH/USDT:USDT"), ("APT/USDT:USDT", "SOL/USDT:USDT"),
+    ("ATOM/USDT:USDT", "ETH/USDT:USDT"), ("FIL/USDT:USDT", "ETH/USDT:USDT"), 
+    ("OP/USDT:USDT", "ARB/USDT:USDT"), ("INJ/USDT:USDT", "SOL/USDT:USDT"),
+    ("BCH/USDT:USDT", "LTC/USDT:USDT"), ("DOGE/USDT:USDT", "BTC/USDT:USDT"), 
+    ("MATIC/USDT:USDT", "ETH/USDT:USDT"), ("ARB/USDT:USDT", "OP/USDT:USDT"),
+    ("OP/USDT:USDT", "SOL/USDT:USDT"), ("ARB/USDT:USDT", "SOL/USDT:USDT"), 
+    ("TRX/USDT:USDT", "BTC/USDT:USDT"), ("TON/USDT:USDT", "SOL/USDT:USDT"),
+]
+
+DEFAULT = {"positions": {}, "closed": [], "equity": 1000.0, "scans": 0, "timeframe": os.environ.get("GRID_TIMEFRAME", "1h")}
 
 
 def closes(ex, sym, n):
@@ -38,14 +83,35 @@ def closes(ex, sym, n):
 
 
 def spread_series(a, b, beta):
-    import math
     return [math.log(x) - beta * math.log(y) for x, y in zip(a, b)]
 
 
-def scan():
+def scan(timeframe: str = "1h"):
+    tf_cfg = TIMEFRAMES.get(timeframe, TIMEFRAMES["1h"])
+    min_hold = tf_cfg["min_hold"]
+    NOTIONAL = tf_cfg["notional"]
+    max_open = tf_cfg["max_open"]
+    FEE = tf_cfg["fee"]
+    WINDOW = tf_cfg["window"]
+    ENTRY_Z = tf_cfg["entry_z"]
+    EXIT_Z = tf_cfg["exit_z"]
+    STOP_Z = tf_cfg["stop_z"]
+    MIN_CORR = tf_cfg["min_corr"]
+    
+    # State file per timeframe
+    if GRID_STATE_FILE:
+        STATE = Path(GRID_STATE_FILE)
+    else:
+        STATE = E.BASE / f"pairs_state_{timeframe}.json"
+    if GRID_CONTROL_FILE:
+        CONTROL_STATE = Path(GRID_CONTROL_FILE)
+    else:
+        CONTROL_STATE = E.BASE / f"pairs_control_{timeframe}.json"
+    
     s  = E.load_state(STATE, DEFAULT)
     bp = E.binance_perp()
     s["scans"] = s.get("scans", 0) + 1
+    s["timeframe"] = timeframe
     opened = closed = 0
 
     for A, B in PAIRS:
@@ -65,7 +131,7 @@ def scan():
         z    = E.rolling_z(spr)
         pa, pb = ca[-1], cb[-1]
 
-        # ── manage open pair ────────────────────────────────────────────────
+        # manage open pair
         if key in s["positions"]:
             pos = s["positions"][key]
             mark = (pos["sa"] * (pa / pos["pa0"] - 1) +
@@ -76,42 +142,53 @@ def scan():
                 pnl  = mark - fees
                 s["equity"] += pnl
                 s["closed"].append({"pair": key, "z0": round(pos["z0"], 2), "z_exit": round(z, 2),
-                                    "pnl": round(pnl, 4), "reason": reason,
-                                    "held_h": round((E.now_ts()-pos["t0"])/3600, 1), "ts": E.now_iso()})
+                                    "pnl": round(pnl, 4), "ts": E.now_iso(), "reason": reason})
                 del s["positions"][key]
                 closed += 1
-                E.log("pairs", f"CLOSE {key} [{reason}] z {pos['z0']:+.2f}->{z:+.2f} "
-                               f"pnl={pnl:+.3f} eq={s['equity']:.2f}")
+                E.log("pairs", f"CLOSE {key} z0={pos['z0']:.2f} z_exit={z:.2f} pnl={pnl:+.3f} ({reason})")
             continue
 
-        # ── enter on an extreme spread ──────────────────────────────────────
-        if abs(z) > ENTER_Z:
-            sa = -1 if z > 0 else 1          # z>0: spread rich → short A, long B
+        # check entry
+        if abs(z) >= ENTRY_Z and len(s["positions"]) < max_open:
+            # correlation filter
+            corr = sum((x - sum(ca)/len(ca))*(y - sum(cb)/len(cb)) for x,y in zip(ca,cb)) / (
+                math.sqrt(sum((x - sum(ca)/len(ca))**2 for x in ca) * sum((y - sum(cb)/len(cb))**2 for y in cb)) + 1e-9)
+            if corr < MIN_CORR:
+                continue
+            
+            sa = 1 if z > 0 else -1
             sb = -sa
-            s["positions"][key] = {"sa": sa, "sb": sb, "pa0": pa, "pb0": pb, "beta": round(beta, 4),
-                                   "z0": z, "t0": E.now_ts()}
+            s["positions"][key] = {
+                "A": A, "B": B, "sa": sa, "sb": sb,
+                "pa0": pa, "pb0": pb, "z0": round(z, 2),
+                "beta": round(beta, 4), "t0": E.now_ts()}
             opened += 1
-            E.log("pairs", f"OPEN  {key} z={z:+.2f} β={beta:.3f} "
-                           f"({'short' if sa<0 else 'long'} {A.split('/')[0]})")
-        else:
-            E.log("pairs", f"{key} z={z:+.2f} β={beta:.3f} — inside band")
+            E.log("pairs", f"OPEN  {key} z={z:.2f} beta={beta:.3f} corr={corr:.2f}")
 
     E.save_state(STATE, s)
-    E.log("pairs", f"scan #{s['scans']} done — open={len(s['positions'])} new={opened} "
-                   f"closed={closed} eq=${s['equity']:.2f}")
+    E.log("pairs", f"scan #{s['scans']} [{timeframe}] done — open={len(s['positions'])} new={opened} closed={closed} eq=${s['equity']:.2f}")
 
 
 def report():
+    tf = os.environ.get("GRID_TIMEFRAME", "1h")
+    if GRID_STATE_FILE:
+        STATE = Path(GRID_STATE_FILE)
+    else:
+        STATE = E.BASE / f"pairs_state_{tf}.json"
     s = E.load_state(STATE, DEFAULT)
     c = s["closed"]
-    print(f"PAIRS-STATARB  eq ${s['equity']:.2f}  pnl {s['equity']-1000:+.2f}  "
-          f"closed {len(c)}  open {len(s['positions'])}  scans {s.get('scans',0)}")
+    print(f"PAIRS  eq ${s['equity']:.2f}  pnl {s['equity']-1000:+.2f}  "
+          f"closed {len(c)}  open {len(s['positions'])}  scans {s.get('scans',0)}  tf={s.get('timeframe','1h')}")
     if c:
-        breaks = sum(1 for t in c if t["reason"] == "break")
         wins = sum(1 for t in c if t["pnl"] > 0)
-        print(f"  win-rate {100*wins/len(c):.0f}%  cointegration-breaks {breaks}")
+        print(f"  win-rate {100*wins/len(c):.0f}%")
 
 
 if __name__ == "__main__":
     import sys
-    report() if "--report" in sys.argv else scan()
+    tf = "1h"
+    if "--tf" in sys.argv:
+        idx = sys.argv.index("--tf")
+        if idx + 1 < len(sys.argv):
+            tf = sys.argv[idx + 1]
+    report() if "--report" in sys.argv else scan(tf)

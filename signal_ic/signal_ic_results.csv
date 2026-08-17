@@ -1,0 +1,17 @@
+ic,hit_rate,p_value,n,symbol,timeframe,signal,target,horizon_bars
+0.6151557165281926,1.0,4.203321913929916e-06,47,BTC/USDT,30min,basis_ann_basis,basis_convergence_1b,1
+0.290198896211158,1.0,0.04784515610415541,47,BTC/USDT,30min,basis_days,basis_convergence_1b,1
+0.5445281386047062,1.0,9.146288668102079e-05,46,BTC/USDT,30min,basis_ann_basis,basis_convergence_2b,2
+0.4666789913631597,1.0,0.001078227942805217,46,BTC/USDT,30min,basis_days,basis_convergence_2b,2
+0.49361219531843353,1.0,0.0005697181710252948,45,BTC/USDT,30min,basis_ann_basis,basis_convergence_3b,3
+0.4961672107982823,1.0,0.0005277883567198803,45,BTC/USDT,30min,basis_days,basis_convergence_3b,3
+0.3770341243055672,1.0,0.013842970381708881,42,BTC/USDT,30min,basis_ann_basis,basis_convergence_6b,6
+0.6604107654097258,1.0,1.9465363104230605e-06,42,BTC/USDT,30min,basis_days,basis_convergence_6b,6
+0.6423893860280581,1.0,0.0005353664714319313,25,BTC/USDT,1h,basis_ann_basis,basis_convergence_1b,1
+0.3625288843910368,1.0,0.07491318492097451,25,BTC/USDT,1h,basis_days,basis_convergence_1b,1
+0.5722693679928694,1.0,0.0034765756178884006,24,BTC/USDT,1h,basis_ann_basis,basis_convergence_2b,2
+0.40156010034824263,1.0,0.05177772582043773,24,BTC/USDT,1h,basis_days,basis_convergence_2b,2
+0.5433008824858568,1.0,0.007379242636487964,23,BTC/USDT,1h,basis_ann_basis,basis_convergence_3b,3
+0.4837615466583035,1.0,0.019345601925245107,23,BTC/USDT,1h,basis_days,basis_convergence_3b,3
+0.012144958712363057,1.0,0.9594703571071999,20,BTC/USDT,1h,basis_ann_basis,basis_convergence_6b,6
+-0.04649402938763922,1.0,0.8456717696688891,20,BTC/USDT,1h,basis_days,basis_convergence_6b,6

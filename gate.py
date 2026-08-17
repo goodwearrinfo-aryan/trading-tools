@@ -2,12 +2,12 @@
 """Auto graduation-gate for the edge-bots — paper, read-only, $0.
 
 Runs daily under launchd. For each bot it computes the project's honest bar:
-  n ≥ 30  AND  bootstrap-CI(mean $/exit) > 0  AND  DSR > 0.95
-where DSR is the Deflated Sharpe Ratio (López de Prado) — the probability the bot's true
+  n >= 30  AND  bootstrap-CI(mean $/exit) > 0  AND  DSR > 0.95
+where DSR is the Deflated Sharpe Ratio (Lopez de Prado) — the probability the bot's true
 Sharpe beats a benchmark that is DEFLATED for the fact we tried 4 strategies (best-of-N
 selection). This is what stops a lucky-tail bot looking like an edge.
 
-Verdicts: ACCUMULATING (n<30) · NULL (n≥30, CI straddles 0) · PROMISING (CI>0 but doesn't
+Verdicts: ACCUMULATING (n<30) · NULL (n>=30, CI straddles 0) · PROMISING (CI>0 but doesn't
 clear the deflated DSR) · GRADUATE (clears everything). Alerts via iMessage ONLY when a
 bot's verdict CHANGES (dedup — never re-fires the same state). Honest caveat printed every
 run: there is no explicit control arm yet, so GRADUATE = "promising, build a control",
@@ -27,9 +27,18 @@ N = NormalDist()
 
 BOTS = [("funding", "funding_state.json"), ("basis", "basis_state.json"),
         ("vol", "vol_state.json"), ("pairs", "pairs_state.json"),
-        ("xfund", "xfund_state.json")]
+        ("xfund", "xfund_state.json"), ("basis_dated", "basis_dated_state.json"),
+        ("term_structure", "term_structure_state.json")]
+
+# Timeframe-specific state files for multi-timeframe bots
+TIMEFRAME_STATES = {
+    "basis_dated": ["basis_dated_state_1h.json", "basis_dated_state_4h.json", "basis_dated_state_12h.json"],
+    "term_structure": ["term_structure_state_1h.json", "term_structure_state_4h.json", "term_structure_state_12h.json"],
+}
+
 CONTROLS = {"funding": "funding_control.json", "pairs": "pairs_control.json",
-            "vol": "vol_control.json", "xfund": "xfund_control.json"}
+            "vol": "vol_control.json", "xfund": "xfund_control.json",
+            "basis_dated": "basis_dated_control.json", "term_structure": "term_structure_control.json"}
 
 
 def control_mean(bot):
@@ -42,12 +51,31 @@ def control_mean(bot):
     return (st.mean(c), len(c)) if c else None
 
 
-def pnls(state_file):
-    p = BASE / state_file
-    if not p.exists():
-        return []
-    s = json.loads(p.read_text())
-    return [t["pnl"] for t in s.get("closed", []) if isinstance(t.get("pnl"), (int, float))]
+def pnls(bot):
+    """Get all PnLs for a bot, aggregating across timeframe-specific state files."""
+    all_pnls = []
+    # Check timeframe-specific state files first
+    for tf_state in TIMEFRAME_STATES.get(bot, []):
+        p = BASE / tf_state
+        if p.exists():
+            s = json.loads(p.read_text())
+            all_pnls.extend([t["pnl"] for t in s.get("closed", []) if isinstance(t.get("pnl"), (int, float))])
+    # Fallback to legacy single state file
+    legacy_map = {"basis_dated": "basis_dated_state.json", "term_structure": "term_structure_state.json"}
+    if bot in legacy_map:
+        p = BASE / legacy_map[bot]
+        if p.exists():
+            s = json.loads(p.read_text())
+            all_pnls.extend([t["pnl"] for t in s.get("closed", []) if isinstance(t.get("pnl"), (int, float))])
+    # For single-state bots, use the state file from BOTS
+    for name, f in BOTS:
+        if name == bot:
+            p = BASE / f
+            if p.exists():
+                s = json.loads(p.read_text())
+                all_pnls.extend([t["pnl"] for t in s.get("closed", []) if isinstance(t.get("pnl"), (int, float))])
+            break
+    return all_pnls
 
 
 def boot_ci(xs, iters=5000):
@@ -108,7 +136,7 @@ def imessage(msg):
 
 
 def run():
-    data = {name: pnls(f) for name, f in BOTS}
+    data = {name: pnls(name) for name, _ in BOTS}
     # deflated benchmark uses the Sharpes of all bots that have a real sample
     sr_all = [sharpe(xs) for xs in data.values() if len(xs) >= 5]
     sr0 = deflated_sr0(sr_all)
@@ -126,11 +154,11 @@ def run():
             dsr = psr(sr, sr0, n, xs)
             mean = st.mean(xs)
             cm = control_mean(name)
-            beats_ctrl = cm is None or mean > cm[0]      # no control yet → can't fail on it
+            beats_ctrl = cm is None or mean > cm[0]      # no control yet -> can't fail on it
             if lo > 0 and dsr > 0.95 and beats_ctrl:
                 v = "GRADUATE"
             elif lo > 0 and not beats_ctrl:
-                v = "NULL(≤control)"                       # positive but random does as well = no skill
+                v = "NULL(<=control)"                       # positive but random does as well = no skill
             elif lo > 0:
                 v = "PROMISING"
             else:
@@ -139,24 +167,23 @@ def run():
             detail = (f"n={n} mean${mean:+.4f} CI[{lo:+.4f},{hi:+.4f}] "
                       f"SR={sr:+.3f} DSR={dsr:.2f}{cstr}")
         verdicts[name] = v
-        lines.append(f"  {name:8s} {v:12s} {detail}")
+        lines.append(f"  {name:16s} {v:16s} {detail}")
 
     ts = datetime.now(timezone.utc).isoformat()
     report = (f"EDGE-BOTS GATE  {ts}\n  deflated benchmark SR0={sr0:.3f} "
               f"(over {len(sr_all)} bots)\n" + "\n".join(lines) +
-              "\n  NOTE: control arms live (random-entry twins) → GRADUATE now requires beating control; "
-              "a positive bot that only ties its random twin is NULL(≤control) = no entry skill.")
+              "\n  NOTE: control arms live (random-entry twins) -> GRADUATE now requires beating control; "
+              "a positive bot that only ties its random twin is NULL(<=control) = no entry skill.")
     print(report, flush=True)
 
-    # ── dedup alert: only on a verdict CHANGE ────────────────────────────────
+    # dedup alert: only on a verdict CHANGE
     prev = {}
     if GATE_STATE.exists():
         try:
             prev = json.loads(GATE_STATE.read_text()).get("verdicts", {})
         except json.JSONDecodeError:
             prev = {}
-    # alert only when a bot reaches an ACTIONABLE verdict (not still accumulating)
-    changes = [f"{b}: {prev.get(b,'—')}→{v}" for b, v in verdicts.items()
+    changes = [f"{b}: {prev.get(b,'—')}->{v}" for b, v in verdicts.items()
                if prev.get(b) != v and v != "ACCUMULATING"]
     if changes:
         imessage("[edge-gate] verdict change — " + " | ".join(changes))
@@ -165,7 +192,7 @@ def run():
     tmp.write_text(json.dumps({"verdicts": verdicts, "ts": ts}, indent=2))
     tmp.replace(GATE_STATE)
 
-    # ── fail-soft vault mirror ───────────────────────────────────────────────
+    # fail-soft vault mirror
     try:
         if VAULT_REPORT.parent.exists():
             VAULT_REPORT.write_text(f"---\ntype: report\nupdated: {ts}\n---\n\n```\n{report}\n```\n")
