@@ -37,20 +37,57 @@
             <div class="flex items-center gap-4">
                 <span id="lastUpdate" class="text-sm text-gray-500"></span>
                 <select id="pageSelect" class="border rounded px-3 py-1 text-sm" onchange="switchPage(this.value)">
+                    <option value="execution">Execution Engine</option>
                     <option value="fleet">Fleet Overview</option>
                     <option value="bot">Bot Deep Dive</option>
                     <option value="signals">Signal Bus</option>
                     <option value="gate">Gate Analytics</option>
                     <option value="timeframe">Multi-Timeframe</option>
                     <option value="profit">Profit Monitor</option>
+                    <option value="alerts">Alerts</option>
                 </select>
             </div>
         </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-4 py-6" id="mainContent">
-        <!-- Fleet Overview (default) -->
-        <div id="page-fleet" class="page-content">
+        <!-- Execution Engine (default) -->
+        <div id="page-execution" class="page-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="execMetrics"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">Health Status</h3>
+                    <div id="execHealth"></div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">Risk Metrics</h3>
+                    <div id="execRisk"></div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">Open Positions</h3>
+                    <div id="execPositions"></div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-semibold mb-3">PnL Attribution</h3>
+                    <div id="execPnL"></div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg border border-gray-200 p-4">
+                <div class="flex gap-4 mb-4">
+                    <button onclick="triggerRecovery()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Attempt Recovery</button>
+                    <button onclick="triggerHalt()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Emergency Halt</button>
+                </div>
+                <div class="bg-gray-50 rounded p-4 font-mono text-sm" id="execPromMetrics"></div>
+            </div>
+        </div>
+
+        <!-- Fleet Overview -->
+        <div id="page-fleet" class="page-content hidden">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6" id="fleetMetrics"></div>
             
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -70,56 +107,9 @@
             </div>
         </div>
 
-        <!-- Bot Deep Dive -->
-        <div id="page-bot" class="page-content hidden">
-            <div class="flex gap-4 mb-4">
-                <select id="botSelect" class="border rounded px-3 py-2" onchange="loadBotDetail()"></select>
-                <select id="tfSelect" class="border rounded px-3 py-2" onchange="loadBotDetail()">
-                    <option value="1h">1h</option>
-                    <option value="4h">4h</option>
-                    <option value="12h">12h</option>
-                </select>
-            </div>
-            <div id="botDetail"></div>
-        </div>
-
-        <!-- Signal Bus -->
-        <div id="page-signals" class="page-content hidden">
-            <div class="flex gap-4 mb-4">
-                <select id="signalTypeFilter" class="border rounded px-3 py-2" onchange="loadSignals()">
-                    <option value="">All Types</option>
-                    <option value="funding_rate">Funding Rate</option>
-                    <option value="basis">Basis</option>
-                    <option value="cross_venue_spread">Cross-Venue Spread</option>
-                    <option value="correlation">Correlation</option>
-                    <option value="hedge_signal">Hedge Signal</option>
-                </select>
-                <select id="venueFilter" class="border rounded px-3 py-2" onchange="loadSignals()">
-                    <option value="">All Venues</option>
-                    <option value="binance">Binance</option>
-                    <option value="bybit">Bybit</option>
-                    <option value="okx">OKX</option>
-                    <option value="cross">Cross</option>
-                    <option value="all">All</option>
-                </select>
-            </div>
-            <div id="signalsFeed"></div>
-        </div>
-
-        <!-- Gate Analytics -->
-        <div id="page-gate" class="page-content hidden">
-            <div id="gateTable"></div>
-        </div>
-
-        <!-- Multi-Timeframe -->
-        <div id="page-timeframe" class="page-content hidden">
-            <select id="mtfBotSelect" class="border rounded px-3 py-2 mb-4" onchange="loadMultiTimeframe()"></select>
-            <div id="multiTimeframe"></div>
-        </div>
-
-        <!-- Profit Monitor -->
-        <div id="page-profit" class="page-content hidden">
-            <div id="profitMonitor"></div>
+        <!-- Alerts -->
+        <div id="page-alerts" class="page-content hidden">
+            <div id="alertsPanel"></div>
         </div>
     </main>
 
@@ -136,12 +126,14 @@
         }
 
         function loadPage(page) {
-            if (page === 'fleet') loadFleet();
+            if (page === 'execution') loadExecution();
+            else if (page === 'fleet') loadFleet();
             else if (page === 'bot') loadBotList();
             else if (page === 'signals') loadSignals();
             else if (page === 'gate') loadGate();
             else if (page === 'timeframe') loadMTFBotList();
             else if (page === 'profit') loadProfit();
+            else if (page === 'alerts') loadAlerts();
         }
 
         // API helper
@@ -517,6 +509,274 @@
             } catch (e) { console.error(e); }
         }
 
+        // Alerts
+        async function loadAlerts() {
+            try {
+                const health = await api('/execution/health');
+                const h = health.health;
+                const statusColors = { healthy: 'bg-green-100 text-green-800', degraded: 'bg-yellow-100 text-yellow-800', offline: 'bg-red-100 text-red-800' };
+                const statusColor = statusColors[h.status] || 'bg-gray-100 text-gray-800';
+                
+                // Alert config
+                const alertConfig = await api('/alerts/channels');
+                
+                let html = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="alertMetrics">
+                        <div class="metric-card"><div class="metric-label">Status</div><div class="metric-value ${statusColor} px-2 py-1 rounded">${h.status.toUpperCase()}</div></div>
+                        <div class="metric-card"><div class="metric-label">Channels</div><div class="metric-value">${alertConfig.channels?.length || 0}</div></div>
+                        <div class="metric-card"><div class="metric-label">Failures</div><div class="metric-value ${h.consecutiveFailures >= 5 ? 'text-red-600' : ''}">${h.consecutiveFailures}</div></div>
+                        <div class="metric-card"><div class="metric-label">Reach</div><div class="metric-value">${h.reach}</div></div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+                        <h3 class="font-semibold mb-4">Test Alert</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Level</label>
+                                <select id="alertLevel" class="border rounded px-3 py-2 w-full">
+                                    <option value="INFO">Info</option>
+                                    <option value="WARN">Warning</option>
+                                    <option value="CRITICAL">Critical</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Title</label>
+                                <input id="alertTitle" type="text" placeholder="Alert Title" class="border rounded px-3 py-2 w-full" value="Test Alert">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium mb-1">Message</label>
+                                <textarea id="alertMessage" rows="3" class="border rounded px-3 py-2 w-full" placeholder="Alert message...">This is a test alert from the dashboard</textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium mb-1">Channels</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center"><input type="checkbox" id="alertChannels" value="imessage" checked class="mr-2"> iMessage</label>
+                                    <label class="flex items-center"><input type="checkbox" id="alertChannels" value="slack" checked class="mr-2"> Slack</label>
+                                    <label class="flex items-center"><input type="checkbox" id="alertChannels" value="webhook" checked class="mr-2"> Webhook</label>
+                                </div>
+                            </div>
+                            <button onclick="testAlert()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mt-2">Send Test Alert</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('alertsPanel').innerHTML = html;
+            } catch (e) { console.error('Alerts load error:', e); }
+        }
+        async function loadExecution() {
+            try {
+                // Health
+                const health = await api('/execution/health');
+                const h = health.health;
+                const statusColors = { healthy: 'bg-green-100 text-green-800', degraded: 'bg-yellow-100 text-yellow-800', offline: 'bg-red-100 text-red-800' };
+                const statusColor = statusColors[h.status] || 'bg-gray-100 text-gray-800';
+                
+                document.getElementById('execMetrics').innerHTML = `
+                    <div class="metric-card"><div class="metric-label">Status</div><div class="metric-value ${statusColor} px-2 py-1 rounded">${h.status.toUpperCase()}</div></div>
+                    <div class="metric-card"><div class="metric-label">Reach</div><div class="metric-value">${h.reach}</div></div>
+                    <div class="metric-card"><div class="metric-label">Tier</div><div class="metric-value">${h.tier}</div></div>
+                    <div class="metric-card"><div class="metric-label">Failures</div><div class="metric-value ${h.consecutiveFailures >= 5 ? 'text-red-600' : ''}">${h.consecutiveFailures}</div></div>
+                `;
+
+                document.getElementById('execHealth').innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between"><span>Last Success</span><span class="font-mono">${h.lastSuccessAt ? new Date(h.lastSuccessAt).toLocaleTimeString() : 'Never'}</span></div>
+                        <div class="flex justify-between"><span>Last Failure</span><span class="font-mono">${h.lastFailureAt ? new Date(h.lastFailureAt).toLocaleTimeString() : 'Never'}</span></div>
+                        <div class="flex justify-between"><span>Last Error</span><span class="font-mono text-red-600">${h.lastError || 'None'}</span></div>
+                        <div class="flex justify-between"><span>Recovering</span><span class="font-mono ${h.recovering ? 'text-blue-600' : ''}">${h.recovering ? 'Yes' : 'No'}</span></div>
+                        <div class="flex justify-between"><span>Disabled</span><span class="font-mono ${h.disabled ? 'text-red-600' : ''}">${h.disabled ? 'Yes' : 'No'}</span></div>
+                    </div>`;
+
+                // Risk metrics
+                const risk = await api('/execution/risk');
+                if (!risk.error) {
+                    document.getElementById('execRisk').innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex justify-between"><span>Daily PnL</span><span class="font-mono ${risk.daily_pnl >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(risk.daily_pnl)}</span></div>
+                            <div class="flex justify-between"><span>Drawdown %</span><span class="font-mono">${risk.daily_drawdown_pct.toFixed(2)}%</span></div>
+                            <div class="flex justify-between"><span>Drawdown Halt</span><span class="font-mono ${risk.drawdown_halt ? 'text-red-600' : ''}">${risk.drawdown_halt ? 'ACTIVE' : 'Inactive'}</span></div>
+                            <div class="flex justify-between"><span>Starting Equity</span><span class="font-mono">${fmt.money(risk.starting_equity || 0)}</span></div>
+                            <div class="flex justify-between"><span>Channel Positions</span><span class="font-mono">${Object.values(risk.channel_positions).reduce((a,b) => a+b, 0)}</span></div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                ${Object.entries(risk.channel_positions).map(([ch, cnt]) => `<div class="bg-gray-50 p-2 rounded text-center"><div class="font-semibold">${ch}</div><div>${cnt}</div></div>`).join('')}
+                            </div>
+                        </div>`;
+                }
+
+                // Positions
+                const positions = await api('/execution/positions');
+                if (positions.positions.length) {
+                    let posHtml = '<table class="w-full"><thead><tr><th>Channel</th><th>Venue</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Avg Price</th><th>Unrealized</th></tr></thead><tbody>';
+                    for (const p of positions.positions) {
+                        posHtml += `<tr><td>${p.channel}</td><td>${p.venue}</td><td>${p.symbol}</td><td class="${p.side === 'long' ? 'text-green-600' : 'text-red-600'}">${p.side}</td><td>${p.qty.toFixed(6)}</td><td>${fmt.money(p.avg_price)}</td><td class="${p.unrealized_pnl >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(p.unrealized_pnl)}</td></tr>`;
+                    }
+                    posHtml += '</tbody></table>';
+                    document.getElementById('execPositions').innerHTML = posHtml;
+                } else {
+                    document.getElementById('execPositions').innerHTML = '<p class="text-gray-500">No open positions</p>';
+                }
+
+                // PnL Attribution
+                const pnl = await api('/execution/pnl');
+                if (!pnl.error) {
+                    document.getElementById('execPnL').innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-lg font-semibold"><span>Total PnL</span><span class="${pnl.total_pnl >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(pnl.total_pnl)}</span></div>
+                            <div class="flex justify-between"><span>Realized</span><span>${fmt.money(pnl.total_realized)}</span></div>
+                            <div class="flex justify-between"><span>Unrealized</span><span>${fmt.money(pnl.total_unrealized)}</span></div>
+                            <div class="flex justify-between"><span>Open Positions</span><span>${pnl.positions}</span></div>
+                            <div class="mt-4">
+                                <h4 class="font-semibold">By Channel</h4>
+                                <table class="w-full text-sm"><thead><tr><th>Channel</th><th>Realized</th><th>Unrealized</th><th>Positions</th></tr></thead><tbody>
+                                    ${Object.entries(pnl.by_channel).map(([ch, v]) => `<tr><td>${ch}</td><td class="${v.realized >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(v.realized)}</td><td class="${v.unrealized >= 0 ? 'text-green-600' : 'text-red-600'}">${fmt.money(v.unrealized)}</td><td>${v.positions}</td></tr>`).join('')}
+                                </tbody></table>
+                            </div>
+                        </div>`;
+                }
+
+                // Prometheus metrics
+                const metrics = await api('/execution/metrics');
+                document.getElementById('execPromMetrics').textContent = metrics.metrics?.slice(0, 2000) || 'No metrics';
+
+            } catch (e) { console.error('Execution load error:', e); }
+        }
+
+        async function triggerRecovery() {
+            try {
+                const result = await fetch(API + '/execution/recovery', { method: 'POST' });
+                const data = await result.json();
+                alert(data.success ? 'Recovery successful!' : 'Recovery failed: ' + (data.error || data.health?.lastError));
+                loadExecution();
+            } catch (e) { alert('Recovery error: ' + e); }
+        }
+
+        async function triggerHalt() {
+            if (!confirm('Emergency halt? This will cancel all open orders.')) return;
+            try {
+                const result = await fetch(API + '/execution/halt', { method: 'POST' });
+                const data = await result.json();
+                alert(data.halted ? 'Trading HALTED!' : 'Halt not triggered: ' + (data.error || 'Unknown'));
+                loadExecution();
+            } catch (e) { alert('Halt error: ' + e); }
+        }
+
+        // WebSocket with reconnection
+        let ws = null;
+        let wsReconnectAttempts = 0;
+        const maxReconnectAttempts = 10;
+        const wsReconnectDelay = 2000;
+
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8081/ws');
+            
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                wsReconnectAttempts = 0;
+            };
+            
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    updateDashboardFromWS(data);
+                } catch (e) {
+                    console.error('WS message parse error:', e);
+                }
+            };
+            
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                if (wsReconnectAttempts < maxReconnectAttempts) {
+                    wsReconnectAttempts++;
+                    const delay = wsReconnectDelay * Math.pow(1.5, wsReconnectAttempts - 1);
+                    console.log(`Reconnecting in ${delay}ms (attempt ${wsReconnectAttempts}/${maxReconnectAttempts})`);
+                    setTimeout(connectWebSocket, delay);
+                } else {
+                    console.error('Max reconnection attempts reached');
+                }
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        function updateDashboardFromWS(data) {
+            // Update fleet metrics in real-time
+            if (data.total_equity !== undefined) {
+                document.getElementById('fleetMetrics').innerHTML = `
+                    <div class="metric-card"><div class="metric-label">Total Equity</div><div class="metric-value">${fmt.money(data.total_equity)}</div><div class="metric-label ${data.total_pnl >= 0 ? 'positive' : 'negative'}">${fmt.money(data.total_pnl)}</div></div>
+                    <div class="metric-card"><div class="metric-label">Open Positions</div><div class="metric-value">${data.total_open_positions}</div></div>
+                    <div class="metric-card"><div class="metric-label">Closed Trades</div><div class="metric-value">${data.total_closed_trades.toLocaleString()}</div></div>
+                    <div class="metric-card"><div class="metric-label">Bots Healthy</div><div class="metric-value">${data.bots_healthy}/${data.bots_total}</div></div>
+                    <div class="metric-card"><div class="metric-label">Status</div><div class="metric-value">${data.bots_healthy === data.bots_total ? '🟢 All Healthy' : '🟡 Degraded'}</div></div>
+                `;
+            }
+        }
+
+        // Alerting UI
+        async function testAlert() {
+            try {
+                const level = document.getElementById('alertLevel').value;
+                const title = document.getElementById('alertTitle').value || 'Test Alert';
+                const message = document.getElementById('alertMessage').value || 'Test alert message';
+                const channels = Array.from(document.querySelectorAll('#alertChannels input:checked')).map(cb => cb.value);
+                
+                const resp = await fetch(API + '/alerts/test', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                    // Using query params for GET
+                });
+                // Actually use POST for test
+                const resp = await fetch(API + '/alerts/test?' + new URLSearchParams({
+                    level: level,
+                    title: title,
+                    message: message,
+                    channels: channels.join(',')
+                }), { method: 'POST' });
+                
+                const result = await resp.json();
+                alert(result.status === 'completed' ? 'Alert sent!' : 'Alert failed: ' + JSON.stringify(result));
+            } catch (e) {
+                alert('Alert test failed: ' + e);
+            }
+        }
+
+        function loadAlertsPage() {
+            const html = `
+                <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+                    <h3 class="font-semibold mb-4">Test Alert</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Level</label>
+                            <select id="alertLevel" class="border rounded px-3 py-2 w-full md:w-1/3">
+                                <option value="INFO">Info</option>
+                                <option value="WARN">Warning</option>
+                                <option value="CRITICAL">Critical</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Title</label>
+                            <input id="alertTitle" type="text" placeholder="Alert Title" class="border rounded px-3 py-2 w-full md:w-1/2" value="Test Alert">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Message</label>
+                            <textarea id="alertMessage" rows="3" class="border rounded px-3 py-2 w-full" placeholder="Alert message...">This is a test alert from the dashboard</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Channels</label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center"><input type="checkbox" id="alertChannels" value="imessage" checked class="mr-2"> iMessage</label>
+                                <label class="flex items-center"><input type="checkbox" id="alertChannels" value="slack" checked class="mr-2"> Slack</label>
+                                <label class="flex items-center"><input type="checkbox" id="alertChannels" value="webhook" checked class="mr-2"> Webhook</label>
+                            </div>
+                        </div>
+                        <button onclick="testAlert()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Send Test Alert</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('alertsPanel').innerHTML = html;
+        }
+
         // Auto-refresh
         function startAutoRefresh() {
             refreshInterval = setInterval(() => {
@@ -526,7 +786,8 @@
         }
 
         // Init
-        loadFleet();
+        connectWebSocket();
+        loadExecution();
         startAutoRefresh();
     </script>
 </body>

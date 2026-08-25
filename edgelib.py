@@ -47,12 +47,87 @@ def binance_spot():
     return ccxt.binance({"enableRateLimit": True})
 
 
+def bybit_perp():
+    return ccxt.bybit({"options": {"defaultType": "future"}, "enableRateLimit": True})
+
+
+def bybit_spot():
+    return ccxt.bybit({"enableRateLimit": True})
+
+
+def okx_perp():
+    return ccxt.okx({"options": {"defaultType": "future"}, "enableRateLimit": True})
+
+
+def okx_spot():
+    return ccxt.okx({"enableRateLimit": True})
+
+
+def deribit_perp():
+    return ccxt.deribit({"options": {"defaultType": "future"}, "enableRateLimit": True})
+
+
+def deribit_spot():
+    return ccxt.deribit({"enableRateLimit": True})
+
+
+def coinbase_spot():
+    return ccxt.coinbase({"enableRateLimit": True})
+
+
+def kraken_spot():
+    return ccxt.kraken({"enableRateLimit": True})
+
+
+def binance_delivery():
+    """Binance delivery futures (dated)."""
+    return ccxt.binance({"options": {"defaultType": "delivery"}, "enableRateLimit": True})
+
+
 def exch(name):
     return getattr(ccxt, name)({"enableRateLimit": True})
 
 
+# Exchange factory with spot/perp support
+EXCHANGE_FACTORIES = {
+    "binance": {"spot": binance_spot, "perp": binance_perp, "delivery": binance_delivery},
+    "bybit": {"spot": bybit_spot, "perp": bybit_perp},
+    "okx": {"spot": okx_spot, "perp": okx_perp},
+    "deribit": {"spot": deribit_spot, "perp": deribit_perp},
+    "coinbase": {"spot": coinbase_spot},
+    "kraken": {"spot": kraken_spot},
+}
+
+
+def get_exchange(venue: str, market_type: str = "spot"):
+    """Get exchange instance for venue and market type."""
+    if venue not in EXCHANGE_FACTORIES:
+        raise ValueError(f"Unknown venue: {venue}")
+    if market_type not in EXCHANGE_FACTORIES[venue]:
+        raise ValueError(f"Market type {market_type} not supported for {venue}")
+    return EXCHANGE_FACTORIES[venue][market_type]()
+
+
 # taker fee per side (fraction of notional). Set FEE_RATE=0 in a bot for a gross sim.
-FEES = {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005, "deribit": 0.0005}
+FEES = {
+    "binance": 0.0005, 
+    "bybit": 0.0006, 
+    "okx": 0.0005, 
+    "deribit": 0.0005,
+    "coinbase": 0.004,   # Coinbase Pro taker fee
+    "kraken": 0.0026,    # Kraken taker fee
+}
+
+
+# Venue capabilities for signal routing
+VENUE_CAPABILITIES = {
+    "binance": {"spot": True, "perp": True, "delivery": True, "funding": True},
+    "bybit": {"spot": True, "perp": True, "delivery": False, "funding": True},
+    "okx": {"spot": True, "perp": True, "delivery": False, "funding": True},
+    "deribit": {"spot": True, "perp": True, "delivery": False, "funding": True},
+    "coinbase": {"spot": True, "perp": False, "delivery": False, "funding": False},
+    "kraken": {"spot": True, "perp": False, "delivery": False, "funding": False},
+}
 
 
 # ── math helpers ─────────────────────────────────────────────────────────────

@@ -40,7 +40,15 @@ UNIV = ["BTC", "ETH", "SOL", "XRP", "DOGE", "BNB", "ADA", "AVAX", "LINK", "LTC",
 TRI_X   = ["ETH", "BNB", "SOL", "XRP", "LTC", "LINK", "ADA", "DOT", "AVAX", "ETC", "XLM", "TRX"]
 STABLES = ["USDC/USDT", "FDUSD/USDT", "TUSD/USDT"]
 # OKX excluded for funding rates (API issues) — use binance + bybit only
-VENUES  = {"binance": E.FEES["binance"], "bybit": E.FEES["bybit"]}
+# Extended venue support: binance, bybit, okx, deribit, coinbase, kraken
+VENUES  = {
+    "binance": E.FEES["binance"], 
+    "bybit": E.FEES["bybit"],
+    "okx": E.FEES["okx"],
+    "deribit": E.FEES["deribit"],
+    "coinbase": E.FEES["coinbase"],
+    "kraken": E.FEES["kraken"],
+}
 NOTIONAL, MIN_DEPTH, MAX_HOLD_D, MIN_ANN, PERSIST_MIN = 1000.0, 5000.0, 3.0, 0.10, 3
 MIN_NET = 0.0010
 MIN_BASIS_ANN = 0.05
@@ -52,10 +60,11 @@ LAST_NEAR = {}
 
 # Cache exchange clients to avoid re-creation
 _EXCH_CACHE = {}
-def get_exch(venue):
-    if venue not in _EXCH_CACHE:
-        _EXCH_CACHE[venue] = E.exch(venue)
-    return _EXCH_CACHE[venue]
+def get_exch(venue, market_type="spot"):
+    key = f"{venue}:{market_type}"
+    if key not in _EXCH_CACHE:
+        _EXCH_CACHE[key] = E.get_exchange(venue, market_type)
+    return _EXCH_CACHE[key]
 
 def perp(x): return f"{x}/USDT:USDT"
 def spot(x): return f"{x}/USDT"

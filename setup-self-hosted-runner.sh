@@ -1,5 +1,5 @@
 #!/bin/bash
-# Setup self-hosted GitHub Actions runner for edge-bots
+# Setup self-hosted GitHub Actions runner for edge-bots (macOS ARM64)
 
 set -e
 
@@ -7,7 +7,25 @@ REPO="goodwearrinfo-aryan/edge-bots"
 RUNNER_DIR="$HOME/actions-runner"
 RUNNER_VERSION="2.321.0"
 
-echo "Setting up self-hosted GitHub Actions runner for $REPO"
+# Detect OS and architecture
+OS=$(uname -s)
+ARCH=$(uname -m)
+
+if [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
+    RUNNER_OS="osx"
+    RUNNER_ARCH="arm64"
+elif [ "$OS" = "Linux" ] && [ "$ARCH" = "aarch64" ]; then
+    RUNNER_OS="linux"
+    RUNNER_ARCH="arm64"
+elif [ "$OS" = "Linux" ] && [ "$ARCH" = "x86_64" ]; then
+    RUNNER_OS="linux"
+    RUNNER_ARCH="x64"
+else
+    echo "Unsupported platform: $OS $ARCH"
+    exit 1
+fi
+
+echo "Setting up self-hosted GitHub Actions runner for $REPO ($RUNNER_OS-$RUNNER_ARCH)"
 
 # Check if already configured
 if [ -f "$RUNNER_DIR/.runner" ]; then
@@ -19,18 +37,19 @@ fi
 mkdir -p "$RUNNER_DIR"
 cd "$RUNNER_DIR"
 
-if [ ! -f "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" ]; then
-    echo "Downloading runner v${RUNNER_VERSION}..."
-    curl -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" -L \
-      "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+RUNNER_FILE="actions-runner-${RUNNER_OS}-${RUNNER_ARCH}-${RUNNER_VERSION}.tar.gz"
+
+if [ ! -f "$RUNNER_FILE" ]; then
+    echo "Downloading runner v${RUNNER_VERSION} (${RUNNER_OS}-${RUNNER_ARCH})..."
+    curl -o "$RUNNER_FILE" -L \
+      "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/${RUNNER_FILE}"
 fi
 
 echo "Extracting runner..."
-tar xzf "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+tar xzf "$RUNNER_FILE"
 
 # Get registration token
 echo "Getting registration token from GitHub..."
-# Requires GITHUB_TOKEN with repo scope
 if [ -z "$GITHUB_TOKEN" ]; then
     echo "Error: GITHUB_TOKEN environment variable not set"
     echo "Run: export GITHUB_TOKEN=<your_token>"

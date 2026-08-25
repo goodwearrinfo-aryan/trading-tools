@@ -1,12 +1,13 @@
 """FastAPI dashboard backend for edge-bots fleet — serves API + static HTML frontend."""
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
-import json, time
+import json, time, asyncio, os
 from pathlib import Path
+from collections import defaultdict
 
 from .models import FleetSummary, BotState, GateVerdict, SignalBusMessage, ProfitMonitorState
 from .data_layer import (
@@ -14,8 +15,12 @@ from .data_layer import (
     compute_bot_metrics, load_gate_state, load_signal_bus, load_profit_monitor,
     load_watchdog_state, get_bot_detail, get_gate_detail
 )
+from .pages.execution_engine_page import router as execution_router
 
 app = FastAPI(title="Edge-Bots Dashboard", version="1.0.0")
+
+# Include execution engine router
+app.include_router(execution_router)
 
 # CORS for local development
 app.add_middleware(
@@ -304,6 +309,193 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 import asyncio
+
+
+# ============================================================================
+# PHASE A4: Alerting System
+# ============================================================================
+
+class AlertManager:
+    """Centralized alerting with multiple channels (iMessage, Slack, Webhook)."""
+    
+    def __init__(self):
+        self.channels = {}
+        self.rate_limits = defaultdict(list)
+        self.dedupe_cache = {}
+        self.max_dedupe_age = 300  # 5 minutes
+    
+    def register_channel(self, name: str, sender):
+        """Register an alert channel (imessage, slack, webhook)."""
+        self.channels[name] = sender
+    
+    def _check_rate_limit(self, channel: str) -> bool:
+        now = time.time()
+        self.rate_limits[channel] = [t for t in self.rate_limits[channel] if now - t < 60]
+        if len(self.rate_limits[channel]) >= 10:  # Max 10/min
+            return False
+        self.rate_limits[channel].append(now)
+        return True
+    
+    def _check_dedupe(self, key: str) -> bool:
+        now = time.time()
+        if key in self.dedupe_cache:
+            if now - self.dedupe_cache[key] < self.max_dedupe_age:
+                return False
+        self.dedupe_cache[key] = now
+        return True
+    
+    async def send_alert(self, level: str, title: str, message: str, channels: List[str] = None):
+        """Send alert to specified channels (or all if None)."""
+        channels = channels or list(self.channels.keys())
+        dedupe_key = f"{level}:{title}"
+        
+        if not self._check_dedupe(dedupe_key):
+            return {"status": "deduped"}
+        
+        results = {}
+        for channel in channels:
+            if channel not in self.channels:
+                results[channel] = {"status": "unknown_channel"}
+                continue
+            
+            if not self._check_rate_limit(channel):
+                results[channel] = {"status": "rate_limited"}
+                continue
+            
+            try:
+                await self.channels[channel](level, title, message)
+                results[channel] = {"status": "sent"}
+            except Exception as e:
+                results[channel] = {"status": "error", "error": str(e)}
+        
+        return {"status": "completed", "results": results}
+
+
+# Global alert manager
+alert_manager = AlertManager()
+
+
+# iMessage channel (via BlueBubbles)
+async def imessage_sender(level: str, title: str, message: str):
+    """Send iMessage via BlueBubbles API."""
+    import httpx
+    url = "http://localhost:8080/api/v1/message"  # BlueBubbles default
+    payload = {
+        "recipient": os.getenv("IMESSAGE_RECIPIENT", ""),
+        "message": f"[{level}] {title}\n{message}"
+    }
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        await client.post(url, json=payload)
+
+
+# Slack webhook
+async def slack_sender(level: str, title: str, message: str):
+    """Send alert to Slack via webhook."""
+    import httpx
+    webhook_url = os.getenv("SLACK_WEBHOOK_URL", "")
+    if not webhook_url:
+        return
+    
+    color = {"INFO": "#3b82f6", "WARN": "#f59e0b", "CRITICAL": "#ef4444"}.get(level, "#3b82f6")
+    payload = {
+        "attachments": [{
+            "color": color,
+            "title": f"[{level}] {title}",
+            "text": message,
+            "ts": int(time.time())
+        }]
+    }
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        await client.post(webhook_url, json=payload)
+
+
+# Generic webhook
+async def webhook_sender(level: str, title: str, message: str):
+    """Send alert to generic webhook."""
+    import httpx
+    webhook_url = os.getenv("ALERT_WEBHOOK_URL", "")
+    if not webhook_url:
+        return
+    
+    payload = {
+        "level": level,
+        "title": title,
+        "message": message,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        await client.post(webhook_url, json=payload)
+
+
+# Register default channels
+alert_manager.register_channel("imessage", imessage_sender)
+alert_manager.register_channel("slack", slack_sender)
+alert_manager.register_channel("webhook", webhook_sender)
+
+
+# ============================================================================
+# PHASE A4: Health Timeline API
+# ============================================================================
+
+@app.get("/api/execution/health/timeline")
+async def get_health_timeline(limit: int = 100):
+    """Get health status timeline for the execution engine."""
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from execution_engine import ExecutionEngine
+        
+        engine = ExecutionEngine(risk_config={"max_position_notional": 100000}, verbose=False)
+        
+        # This would ideally come from a persisted timeline
+        # For now, return current health + mock history
+        health = engine.get_health()
+        status = engine.get_status()
+        
+        return {
+            "current": health,
+            "status": status,
+            "history": [
+                {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "health": health,
+                    "status": status
+                }
+            ][:limit]
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@app.post("/api/alerts/test")
+async def test_alert(level: str = "INFO", title: str = "Test Alert", message: str = "This is a test alert", channels: List[str] = None):
+    """Test alert endpoint."""
+    return await alert_manager.send_alert(level, title, message, channels)
+
+
+@app.get("/api/alerts/channels")
+async def list_alert_channels():
+    """List available alert channels."""
+    return {"channels": list(alert_manager.channels.keys())}
+
+
+# ============================================================================
+# PHASE A4: WebSocket with Reconnection Support
+# ============================================================================
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    active_connections.add(websocket)
+    try:
+        while True:
+            summary = get_fleet_summary()
+            await websocket.send_json(summary)
+            await asyncio.sleep(5)
+    except WebSocketDisconnect:
+        active_connections.remove(websocket)
+    except Exception:
+        active_connections.discard(websocket)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,110 @@
+{
+  "timestamp": "2026-08-24T13:36:33.974893+00:00",
+  "lookback_days": 365,
+  "channels": {
+    "triangular": {
+      "channel": "triangular",
+      "tier": "exploratory",
+      "status": "complete",
+      "total_return": 0.002639650511720326,
+      "annualized_return": 0.00974121702634445,
+      "sharpe": 0.24581194930383754,
+      "psr": 0.5519200070467416,
+      "max_drawdown": -0.01651685154692931,
+      "max_dd_duration_bars": 2278,
+      "total_trades": 378,
+      "win_rate": 0.47058823529411764,
+      "avg_win": 130.19493141886596,
+      "avg_loss": -337.15266344885134,
+      "expectancy": -117.22438351110202,
+      "profit_factor": 0.34325348862456134,
+      "total_pnl": -41849.10491346342,
+      "winning_months": 1.0,
+      "tail_ratio": 1.1100657986521416,
+      "skew": -18.21365436882313,
+      "kurtosis": 586.2698345798641,
+      "verdict": "KILL",
+      "kill_reasons": [
+        "PSR 0.552 < 0.7",
+        "Sharpe 0.246 < 0.75",
+        "Expectancy -117.22 < 0.0",
+        "Profit Factor 0.343 < 1.15"
+      ],
+      "thresholds_used": {
+        "psr_min": 0.7,
+        "sharpe_min": 0.75,
+        "trades_min": 50,
+        "expectancy_min": 0.0,
+        "profit_factor_min": 1.15,
+        "max_drawdown_max": -0.25,
+        "winning_months_min": 0.5
+      }
+    },
+    "depeg": {
+      "status": "no_data",
+      "error": "No equity file"
+    },
+    "xspot": {
+      "channel": "xspot",
+      "tier": "exploratory",
+      "status": "complete",
+      "total_return": 0.0,
+      "annualized_return": 0.0,
+      "sharpe": 0.0,
+      "psr": 0.0,
+      "max_drawdown": 0.0,
+      "max_dd_duration_bars": 0,
+      "total_trades": 0,
+      "win_rate": 0.0,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "expectancy": 0.0,
+      "profit_factor": 0.0,
+      "total_pnl": 0.0,
+      "winning_months": 0.0,
+      "tail_ratio": 0.0,
+      "skew": 0.0,
+      "kurtosis": 0.0,
+      "verdict": "KILL",
+      "kill_reasons": [
+        "PSR 0.000 < 0.7",
+        "Sharpe 0.000 < 0.75",
+        "Trades 0 < 50",
+        "Profit Factor 0.000 < 1.15",
+        "Winning months 0.00 < 0.5"
+      ],
+      "thresholds_used": {
+        "psr_min": 0.7,
+        "sharpe_min": 0.75,
+        "trades_min": 50,
+        "expectancy_min": 0.0,
+        "profit_factor_min": 1.15,
+        "max_drawdown_max": -0.25,
+        "winning_months_min": 0.5
+      }
+    },
+    "dated_basis": {
+      "status": "no_data",
+      "error": "No equity file"
+    },
+    "funding_arb": {
+      "status": "no_data",
+      "error": "No equity file"
+    },
+    "xfund_live": {
+      "status": "no_data",
+      "error": "No equity file"
+    },
+    "basis_dated_live": {
+      "status": "no_data",
+      "error": "No equity file"
+    },
+    "graduated": {
+      "status": "no_data",
+      "error": "No equity file"
+    }
+  },
+  "portfolio": {
+    "status": "no_survivors"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "positions": {},
+  "closed": [
+    {
+      "sym": "XRP/USDT:USDT",
+      "ann_entry": -6.358446,
+      "ann_exit": 0.0014235,
+      "reason": "flip",
+      "funding": 0.0051,
+      "basis": -0.0203,
+      "fees": 0.2,
+      "pnl": -0.2152,
+      "held_h": 6.6,
+      "ts": "2026-08-18T12:17:47.232845+00:00"
+    }
+  ],
+  "equity": 999.7848253691304,
+  "funding_collected": 0.005121926040451272,
+  "scans": 287,
+  "candidates": {
+    "ACE/USDT:USDT": 287
+  },
+  "timeframe": "1h"
+}

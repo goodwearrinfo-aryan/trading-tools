@@ -1,0 +1,160 @@
+# Base resources for LLM Serving
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-serving
+  labels:
+    app.kubernetes.io/name: llm-serving
+    app.kubernetes.io/part-of: edge-bots
+    app.kubernetes.io/managed-by: kustomize
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: llm-serving-limits
+  namespace: llm-serving
+spec:
+  limits:
+  - default:
+      cpu: "2000m"
+      memory: "600Gi"
+      nvidia.com/gpu: "8"
+    defaultRequest:
+      cpu: "1000m"
+      memory: "300Gi"
+      nvidia.com/gpu: "4"
+    max:
+      cpu: "4000m"
+      memory: "1200Gi"
+      nvidia.com/gpu: "16"
+    type: Container
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: llm-serving-quota
+  namespace: llm-serving
+spec:
+  hard:
+    requests.cpu: "16000"
+    requests.memory: "2400Gi"
+    requests.nvidia.com/gpu: "32"
+    limits.cpu: "32000"
+    limits.memory: "4800Gi"
+    limits.nvidia.com/gpu: "64"
+    pods: "20"
+    services: "20"
+    persistentvolumeclaims: "20"
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: llm-serving-ingress
+  namespace: llm-serving
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    - namespaceSelector:
+        matchLabels:
+          name: edge-bots
+    - podSelector:
+        matchLabels:
+          app: llm-gateway
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 9090
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: vault
+    ports:
+    - protocol: TCP
+      port: 8200
+  - to:
+    - namespaceSelector:
+      matchLabels:
+        name: monitoring
+    ports:
+    - protocol: TCP
+      port: 9090
+  - to:
+    - namespaceSelector:
+      matchLabels:
+        name: redis
+    ports:
+    - protocol: TCP
+      port: 6379
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: llm-serving-sa
+  namespace: llm-serving
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: llm-serving-role
+  namespace: llm-serving
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "statefulsets", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["monitoring.coreos.com"]
+  resources: ["servicemonitors", "prometheusrules"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["monitoring.coreos.com"]
+  resources: ["prometheusrules"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: llm-serving-rolebinding
+  namespace: llm-serving
+subjects:
+- kind: ServiceAccount
+  name: llm-serving-sa
+  namespace: llm-serving
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: llm-serving-role
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: llm-serving-sa
+  namespace: llm-serving

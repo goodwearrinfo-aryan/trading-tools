@@ -1,0 +1,2612 @@
+{
+  "binance:spot:BTC:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:21:25.709915+00:00"
+  },
+  "binance:spot:BTC:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:21:28.081915+00:00"
+  },
+  "binance:spot:BTC:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:01:51.682902+00:00"
+  },
+  "binance:spot:BTC:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:56:26.999101+00:00"
+  },
+  "binance:spot:ETH:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:21:33.151165+00:00"
+  },
+  "binance:spot:ETH:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:21:35.224794+00:00"
+  },
+  "binance:spot:ETH:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:02:06.484474+00:00"
+  },
+  "binance:spot:ETH:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:56:38.873136+00:00"
+  },
+  "binance:spot:SOL:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:21:40.533529+00:00"
+  },
+  "binance:spot:SOL:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:21:42.400819+00:00"
+  },
+  "binance:spot:SOL:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:02:24.295471+00:00"
+  },
+  "binance:spot:SOL:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:57:08.674280+00:00"
+  },
+  "binance:spot:BNB:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:21:48.711113+00:00"
+  },
+  "binance:spot:BNB:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:21:50.607264+00:00"
+  },
+  "binance:spot:BNB:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:02:36.696071+00:00"
+  },
+  "binance:spot:BNB:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:57:27.172284+00:00"
+  },
+  "binance:spot:XRP:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:21:57.373503+00:00"
+  },
+  "binance:spot:XRP:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:21:59.504506+00:00"
+  },
+  "binance:spot:XRP:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:02:46.773984+00:00"
+  },
+  "binance:spot:XRP:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:57:56.674745+00:00"
+  },
+  "binance:spot:DOGE:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:04.954058+00:00"
+  },
+  "binance:spot:DOGE:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:06.824937+00:00"
+  },
+  "binance:spot:DOGE:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:02:56.836322+00:00"
+  },
+  "binance:spot:DOGE:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:58:11.013525+00:00"
+  },
+  "binance:spot:ADA:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:12.954077+00:00"
+  },
+  "binance:spot:ADA:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:15.408638+00:00"
+  },
+  "binance:spot:ADA:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:07.589591+00:00"
+  },
+  "binance:spot:ADA:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:58:26.869033+00:00"
+  },
+  "binance:spot:AVAX:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:21.312765+00:00"
+  },
+  "binance:spot:AVAX:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:23.447006+00:00"
+  },
+  "binance:spot:AVAX:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:22.105292+00:00"
+  },
+  "binance:spot:AVAX:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:58:43.093619+00:00"
+  },
+  "binance:spot:DOT:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:28.900359+00:00"
+  },
+  "binance:spot:DOT:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:31.066959+00:00"
+  },
+  "binance:spot:DOT:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:29.522676+00:00"
+  },
+  "binance:spot:DOT:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:59:07.696927+00:00"
+  },
+  "binance:spot:LINK:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:36.513590+00:00"
+  },
+  "binance:spot:LINK:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:38.487321+00:00"
+  },
+  "binance:spot:LINK:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:40.905358+00:00"
+  },
+  "binance:spot:LINK:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:59:31.516378+00:00"
+  },
+  "binance:spot:LTC:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:43.646203+00:00"
+  },
+  "binance:spot:LTC:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:45.846081+00:00"
+  },
+  "binance:spot:LTC:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:49.784183+00:00"
+  },
+  "binance:spot:LTC:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T15:59:56.682074+00:00"
+  },
+  "binance:spot:BCH:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:51.445749+00:00"
+  },
+  "binance:spot:BCH:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:22:53.280071+00:00"
+  },
+  "binance:spot:BCH:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:03:57.356309+00:00"
+  },
+  "binance:spot:BCH:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:00:12.335036+00:00"
+  },
+  "binance:spot:UNI:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:22:58.432472+00:00"
+  },
+  "binance:spot:UNI:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:00.442540+00:00"
+  },
+  "binance:spot:UNI:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:05.705467+00:00"
+  },
+  "binance:spot:UNI:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:00:25.842628+00:00"
+  },
+  "binance:spot:NEAR:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:06.345051+00:00"
+  },
+  "binance:spot:NEAR:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:08.544844+00:00"
+  },
+  "binance:spot:NEAR:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:13.613240+00:00"
+  },
+  "binance:spot:NEAR:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:00:37.485728+00:00"
+  },
+  "binance:spot:ATOM:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:14.870377+00:00"
+  },
+  "binance:spot:ATOM:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:16.702430+00:00"
+  },
+  "binance:spot:ATOM:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:22.963155+00:00"
+  },
+  "binance:spot:ATOM:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:00:48.627128+00:00"
+  },
+  "binance:spot:FIL:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:22.785610+00:00"
+  },
+  "binance:spot:FIL:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:24.816694+00:00"
+  },
+  "binance:spot:FIL:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:30.839011+00:00"
+  },
+  "binance:spot:FIL:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:00:58.501044+00:00"
+  },
+  "binance:spot:TRX:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:30.409223+00:00"
+  },
+  "binance:spot:TRX:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:32.436510+00:00"
+  },
+  "binance:spot:TRX:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:37.876919+00:00"
+  },
+  "binance:spot:TRX:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:01:06.564556+00:00"
+  },
+  "binance:spot:XLM:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:37.835416+00:00"
+  },
+  "binance:spot:XLM:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:39.797153+00:00"
+  },
+  "binance:spot:XLM:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:47.127707+00:00"
+  },
+  "binance:spot:XLM:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:01:15.288314+00:00"
+  },
+  "binance:spot:ETC:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:45.828179+00:00"
+  },
+  "binance:spot:ETC:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:47.924593+00:00"
+  },
+  "binance:spot:ETC:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:04:55.673775+00:00"
+  },
+  "binance:spot:ETC:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:04:57.745666+00:00"
+  },
+  "binance:spot:APT:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:23:53.842600+00:00"
+  },
+  "binance:spot:APT:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:23:55.781782+00:00"
+  },
+  "binance:spot:APT:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:05:04.857859+00:00"
+  },
+  "binance:spot:APT:12h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:05:06.589055+00:00"
+  },
+  "bybit:spot:BTC:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:02.518507+00:00"
+  },
+  "bybit:spot:BTC:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:06.170798+00:00"
+  },
+  "bybit:spot:BTC:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:05:15.611662+00:00"
+  },
+  "bybit:spot:BTC:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:05:18.442953+00:00"
+  },
+  "bybit:spot:ETH:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:14.437209+00:00"
+  },
+  "bybit:spot:ETH:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:17.343771+00:00"
+  },
+  "bybit:spot:ETH:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:05:26.629465+00:00"
+  },
+  "bybit:spot:ETH:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:05:31.032822+00:00"
+  },
+  "bybit:spot:SOL:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:24.947388+00:00"
+  },
+  "bybit:spot:SOL:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:27.430761+00:00"
+  },
+  "bybit:spot:SOL:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:05:39.150960+00:00"
+  },
+  "bybit:spot:SOL:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:05:43.476324+00:00"
+  },
+  "bybit:spot:BNB:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:34.348481+00:00"
+  },
+  "bybit:spot:BNB:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:38.066247+00:00"
+  },
+  "bybit:spot:BNB:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:05:52.698690+00:00"
+  },
+  "bybit:spot:BNB:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BNB",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:05:57.566516+00:00"
+  },
+  "bybit:spot:XRP:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:46.462771+00:00"
+  },
+  "bybit:spot:XRP:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:49.277553+00:00"
+  },
+  "bybit:spot:XRP:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:06:06.039390+00:00"
+  },
+  "bybit:spot:XRP:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:06:09.450777+00:00"
+  },
+  "bybit:spot:DOGE:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:24:56.764421+00:00"
+  },
+  "bybit:spot:DOGE:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:24:59.813816+00:00"
+  },
+  "bybit:spot:DOGE:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:06:28.870328+00:00"
+  },
+  "bybit:spot:DOGE:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:06:31.401085+00:00"
+  },
+  "bybit:spot:ADA:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:08.842126+00:00"
+  },
+  "bybit:spot:ADA:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:25:11.421807+00:00"
+  },
+  "bybit:spot:ADA:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:06:39.620755+00:00"
+  },
+  "bybit:spot:ADA:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:06:42.300285+00:00"
+  },
+  "bybit:spot:AVAX:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:18.610652+00:00"
+  },
+  "bybit:spot:AVAX:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:25:20.865711+00:00"
+  },
+  "bybit:spot:AVAX:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:06:52.903841+00:00"
+  },
+  "bybit:spot:AVAX:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:06:55.314439+00:00"
+  },
+  "bybit:spot:DOT:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:27.658162+00:00"
+  },
+  "bybit:spot:DOT:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:25:30.517415+00:00"
+  },
+  "bybit:spot:DOT:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:07:03.087343+00:00"
+  },
+  "bybit:spot:DOT:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:07:06.083854+00:00"
+  },
+  "bybit:spot:LINK:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:39.541940+00:00"
+  },
+  "bybit:spot:LINK:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:25:42.300710+00:00"
+  },
+  "bybit:spot:LINK:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:07:13.619861+00:00"
+  },
+  "bybit:spot:LINK:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:07:16.287505+00:00"
+  },
+  "bybit:spot:LTC:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:49.619445+00:00"
+  },
+  "bybit:spot:LTC:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:25:52.208107+00:00"
+  },
+  "bybit:spot:LTC:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:07:24.170292+00:00"
+  },
+  "bybit:spot:LTC:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "LTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:07:26.397493+00:00"
+  },
+  "bybit:spot:BCH:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:25:58.632645+00:00"
+  },
+  "bybit:spot:BCH:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:01.481618+00:00"
+  },
+  "bybit:spot:BCH:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:07:37.020787+00:00"
+  },
+  "bybit:spot:BCH:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "BCH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:07:48.154422+00:00"
+  },
+  "bybit:spot:UNI:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:08.070786+00:00"
+  },
+  "bybit:spot:UNI:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:11.280911+00:00"
+  },
+  "bybit:spot:UNI:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:07:59.025695+00:00"
+  },
+  "bybit:spot:UNI:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "UNI",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:08:02.255321+00:00"
+  },
+  "bybit:spot:NEAR:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:17.871813+00:00"
+  },
+  "bybit:spot:NEAR:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:20.595915+00:00"
+  },
+  "bybit:spot:NEAR:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:08:13.020589+00:00"
+  },
+  "bybit:spot:NEAR:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:08:17.318025+00:00"
+  },
+  "bybit:spot:ATOM:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:28.393409+00:00"
+  },
+  "bybit:spot:ATOM:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:31.497038+00:00"
+  },
+  "bybit:spot:ATOM:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:08:25.982002+00:00"
+  },
+  "bybit:spot:ATOM:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:08:29.533836+00:00"
+  },
+  "bybit:spot:FIL:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:39.024238+00:00"
+  },
+  "bybit:spot:FIL:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:41.512798+00:00"
+  },
+  "bybit:spot:FIL:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:08:39.531479+00:00"
+  },
+  "bybit:spot:FIL:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "FIL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:08:42.468097+00:00"
+  },
+  "bybit:spot:TRX:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:48.934101+00:00"
+  },
+  "bybit:spot:TRX:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:51.474022+00:00"
+  },
+  "bybit:spot:TRX:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:08:51.862876+00:00"
+  },
+  "bybit:spot:TRX:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "TRX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:08:54.826313+00:00"
+  },
+  "bybit:spot:XLM:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:26:57.503422+00:00"
+  },
+  "bybit:spot:XLM:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:26:59.793332+00:00"
+  },
+  "bybit:spot:XLM:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:09:21.357412+00:00"
+  },
+  "bybit:spot:XLM:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:09:25.686143+00:00"
+  },
+  "bybit:spot:ETC:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:27:06.257704+00:00"
+  },
+  "bybit:spot:ETC:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:27:08.528032+00:00"
+  },
+  "bybit:spot:ETC:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:09:36.020286+00:00"
+  },
+  "bybit:spot:ETC:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "ETC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:09:39.374292+00:00"
+  },
+  "bybit:spot:APT:30m": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:27:15.475544+00:00"
+  },
+  "bybit:spot:APT:1h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:27:17.829948+00:00"
+  },
+  "bybit:spot:APT:4h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T16:09:48.089292+00:00"
+  },
+  "bybit:spot:APT:12h": {
+    "venue": "bybit",
+    "market_type": "spot",
+    "symbol": "APT",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 1,
+    "updated_at": "2026-08-24T16:09:52.062876+00:00"
+  },
+  "okx:spot:BTC:30m": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787571000000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T11:47:37.641822+00:00"
+  },
+  "okx:spot:BTC:1h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787569200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T11:49:10.657309+00:00"
+  },
+  "okx:spot:BTC:4h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787558400000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T11:49:37.698645+00:00"
+  },
+  "okx:spot:BTC:12h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787529600000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T11:49:49.855506+00:00"
+  },
+  "okx:spot:ETH:30m": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787571000000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T11:52:49.745735+00:00"
+  },
+  "okx:spot:ETH:1h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787569200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T11:54:22.770945+00:00"
+  },
+  "okx:spot:ETH:4h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787558400000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T11:54:49.811112+00:00"
+  },
+  "okx:spot:ETH:12h": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787529600000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T11:55:01.906029+00:00"
+  },
+  "okx:spot:SOL:30m": {
+    "venue": "okx",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787571000000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T11:58:01.910458+00:00"
+  },
+  "deribit:spot:BTC:30m": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:28:14.858873+00:00"
+  },
+  "deribit:spot:BTC:1h": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:28:17.328826+00:00"
+  },
+  "deribit:spot:BTC:12h": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787558400000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T16:12:25.566238+00:00"
+  },
+  "deribit:spot:ETH:30m": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:28:22.316281+00:00"
+  },
+  "deribit:spot:ETH:1h": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:28:24.947002+00:00"
+  },
+  "deribit:spot:ETH:12h": {
+    "venue": "deribit",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787558400000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T16:13:04.616174+00:00"
+  },
+  "coinbase:spot:BTC:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:29:38.758437+00:00"
+  },
+  "coinbase:spot:BTC:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:29:50.757215+00:00"
+  },
+  "coinbase:spot:ETH:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:30:14.753716+00:00"
+  },
+  "coinbase:spot:ETH:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:30:26.760519+00:00"
+  },
+  "coinbase:spot:SOL:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:30:50.768821+00:00"
+  },
+  "coinbase:spot:SOL:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:31:02.792851+00:00"
+  },
+  "coinbase:spot:XRP:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:31:50.776816+00:00"
+  },
+  "coinbase:spot:XRP:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:32:02.812977+00:00"
+  },
+  "coinbase:spot:DOGE:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:32:26.762536+00:00"
+  },
+  "coinbase:spot:DOGE:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:32:38.800188+00:00"
+  },
+  "coinbase:spot:ADA:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 7881,
+    "updated_at": "2026-08-24T19:41:44.960575+00:00"
+  },
+  "coinbase:spot:AVAX:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:42:08.872810+00:00"
+  },
+  "coinbase:spot:AVAX:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:42:20.891826+00:00"
+  },
+  "coinbase:spot:DOT:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T19:42:44.995957+00:00"
+  },
+  "coinbase:spot:DOT:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "DOT",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 2,
+    "updated_at": "2026-08-24T19:42:56.943345+00:00"
+  },
+  "coinbase:spot:LINK:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:43:20.956759+00:00"
+  },
+  "coinbase:spot:LINK:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "LINK",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:43:32.969708+00:00"
+  },
+  "coinbase:spot:NEAR:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:45:09.033138+00:00"
+  },
+  "coinbase:spot:NEAR:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "NEAR",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:45:20.993842+00:00"
+  },
+  "coinbase:spot:ATOM:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6,
+    "updated_at": "2026-08-24T19:45:44.992689+00:00"
+  },
+  "coinbase:spot:ATOM:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ATOM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 3,
+    "updated_at": "2026-08-24T19:45:56.942979+00:00"
+  },
+  "coinbase:spot:XLM:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 5,
+    "updated_at": "2026-08-24T19:47:08.963861+00:00"
+  },
+  "kraken:spot:BTC:4h": {
+    "venue": "kraken",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 721,
+    "updated_at": "2026-08-24T18:07:39.722133+00:00"
+  },
+  "binance:perp:BTC:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:10:32.259232+00:00"
+  },
+  "binance:perp:BTC:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:10:39.149899+00:00"
+  },
+  "binance:perp:BTC:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:10:42.358649+00:00"
+  },
+  "binance:perp:BTC:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:10:44.990416+00:00"
+  },
+  "binance:perp:ETH:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:10:53.878058+00:00"
+  },
+  "binance:perp:ETH:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:11:00.048981+00:00"
+  },
+  "binance:perp:ETH:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:11:04.352766+00:00"
+  },
+  "binance:perp:ETH:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:11:08.668986+00:00"
+  },
+  "binance:perp:SOL:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:11:19.033351+00:00"
+  },
+  "binance:perp:SOL:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:11:26.269936+00:00"
+  },
+  "binance:perp:SOL:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:11:30.962031+00:00"
+  },
+  "binance:perp:SOL:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:11:33.898024+00:00"
+  },
+  "binance:perp:BNB:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:11:44.801292+00:00"
+  },
+  "binance:perp:BNB:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:11:54.303803+00:00"
+  },
+  "binance:perp:BNB:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:12:02.123495+00:00"
+  },
+  "binance:perp:BNB:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:12:06.278258+00:00"
+  },
+  "binance:perp:XRP:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:12:22.364034+00:00"
+  },
+  "binance:perp:XRP:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:12:29.753585+00:00"
+  },
+  "binance:perp:XRP:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:12:32.980253+00:00"
+  },
+  "binance:perp:XRP:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:12:35.794869+00:00"
+  },
+  "binance:perp:DOGE:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:12:45.516120+00:00"
+  },
+  "binance:perp:DOGE:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:12:52.191410+00:00"
+  },
+  "binance:perp:DOGE:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:12:55.632730+00:00"
+  },
+  "binance:perp:DOGE:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:12:58.791459+00:00"
+  },
+  "binance:perp:ADA:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:13:29.380887+00:00"
+  },
+  "binance:perp:ADA:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:14:02.820771+00:00"
+  },
+  "binance:perp:ADA:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:14:16.687730+00:00"
+  },
+  "binance:perp:ADA:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:14:22.688391+00:00"
+  },
+  "binance:perp:AVAX:30m": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:14:34.154058+00:00"
+  },
+  "binance:perp:AVAX:1h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:14:40.506663+00:00"
+  },
+  "binance:perp:AVAX:4h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:14:43.966356+00:00"
+  },
+  "binance:perp:AVAX:12h": {
+    "venue": "binance",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:14:46.813541+00:00"
+  },
+  "bybit:perp:BTC:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:15:02.429276+00:00"
+  },
+  "bybit:perp:BTC:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:15:13.432997+00:00"
+  },
+  "bybit:perp:BTC:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:15:22.700881+00:00"
+  },
+  "bybit:perp:BTC:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BTC",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:15:26.435365+00:00"
+  },
+  "bybit:perp:ETH:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:15:41.691875+00:00"
+  },
+  "bybit:perp:ETH:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:15:50.721706+00:00"
+  },
+  "bybit:perp:ETH:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:15:58.031297+00:00"
+  },
+  "bybit:perp:ETH:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ETH",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:16:05.096004+00:00"
+  },
+  "bybit:perp:SOL:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:16:20.194245+00:00"
+  },
+  "bybit:perp:SOL:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:16:29.846959+00:00"
+  },
+  "bybit:perp:SOL:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:16:34.205698+00:00"
+  },
+  "bybit:perp:SOL:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "SOL",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:16:38.470694+00:00"
+  },
+  "bybit:perp:BNB:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:16:52.755220+00:00"
+  },
+  "bybit:perp:BNB:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:17:01.153486+00:00"
+  },
+  "bybit:perp:BNB:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "BNB",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:17:08.229775+00:00"
+  },
+  "bybit:perp:XRP:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:19:19.256024+00:00"
+  },
+  "bybit:perp:XRP:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:20:34.951711+00:00"
+  },
+  "bybit:perp:XRP:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:21:30.535578+00:00"
+  },
+  "bybit:perp:XRP:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "XRP",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:22:13.416234+00:00"
+  },
+  "bybit:perp:DOGE:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:23:45.173216+00:00"
+  },
+  "bybit:perp:DOGE:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:24:51.296966+00:00"
+  },
+  "bybit:perp:DOGE:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:25:42.271223+00:00"
+  },
+  "bybit:perp:DOGE:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "DOGE",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:26:38.784356+00:00"
+  },
+  "bybit:perp:ADA:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:28:46.234845+00:00"
+  },
+  "bybit:perp:ADA:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:30:17.011710+00:00"
+  },
+  "bybit:perp:ADA:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:31:03.991237+00:00"
+  },
+  "bybit:perp:ADA:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "ADA",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:31:28.517781+00:00"
+  },
+  "bybit:perp:AVAX:30m": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:33:06.200133+00:00"
+  },
+  "bybit:perp:AVAX:1h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:33:55.989319+00:00"
+  },
+  "bybit:perp:AVAX:4h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:34:17.982412+00:00"
+  },
+  "bybit:perp:AVAX:12h": {
+    "venue": "bybit",
+    "market_type": "perp",
+    "symbol": "AVAX",
+    "timeframe": "12h",
+    "last_fetched_ts": 1787572800000,
+    "bars_fetched": 730,
+    "updated_at": "2026-08-24T18:34:31.775254+00:00"
+  },
+  "binance:funding:BTC:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:43:26.018249+00:00"
+  },
+  "binance:funding:ETH:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:43:38.940360+00:00"
+  },
+  "binance:funding:SOL:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:43:55.292503+00:00"
+  },
+  "binance:funding:BNB:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:44:06.647509+00:00"
+  },
+  "binance:funding:XRP:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:44:12.952847+00:00"
+  },
+  "binance:funding:DOGE:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:44:21.664666+00:00"
+  },
+  "binance:funding:ADA:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:44:31.951659+00:00"
+  },
+  "binance:funding:AVAX:1h": {
+    "venue": "binance",
+    "market_type": "funding",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 1095,
+    "updated_at": "2026-08-24T18:44:42.813761+00:00"
+  },
+  "bybit:funding:BTC:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:44:47.704369+00:00"
+  },
+  "bybit:funding:ETH:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "ETH",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:44:55.682302+00:00"
+  },
+  "bybit:funding:SOL:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "SOL",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:01.561312+00:00"
+  },
+  "bybit:funding:BNB:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "BNB",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:05.131499+00:00"
+  },
+  "bybit:funding:XRP:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "XRP",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:08.788144+00:00"
+  },
+  "bybit:funding:DOGE:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "DOGE",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:12.854984+00:00"
+  },
+  "bybit:funding:ADA:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "ADA",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:16.971470+00:00"
+  },
+  "bybit:funding:AVAX:1h": {
+    "venue": "bybit",
+    "market_type": "funding",
+    "symbol": "AVAX",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 295,
+    "updated_at": "2026-08-24T18:45:20.572062+00:00"
+  },
+  "binance:spot:USDC:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "USDC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:47:12.959705+00:00"
+  },
+  "binance:spot:USDC:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "USDC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:48:00.485125+00:00"
+  },
+  "binance:spot:USDC:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "USDC",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:48:28.203150+00:00"
+  },
+  "binance:spot:FDUSD:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FDUSD",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:49:25.650857+00:00"
+  },
+  "binance:spot:FDUSD:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FDUSD",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:50:19.364029+00:00"
+  },
+  "binance:spot:FDUSD:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "FDUSD",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:51:31.488257+00:00"
+  },
+  "binance:spot:TUSD:30m": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TUSD",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 17520,
+    "updated_at": "2026-08-24T18:53:43.808319+00:00"
+  },
+  "binance:spot:TUSD:1h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TUSD",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 8760,
+    "updated_at": "2026-08-24T18:54:23.440622+00:00"
+  },
+  "binance:spot:TUSD:4h": {
+    "venue": "binance",
+    "market_type": "spot",
+    "symbol": "TUSD",
+    "timeframe": "4h",
+    "last_fetched_ts": 1787587200000,
+    "bars_fetched": 2190,
+    "updated_at": "2026-08-24T18:54:47.791724+00:00"
+  },
+  "coinbase:spot:ADA:30m": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "ADA",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 15510,
+    "updated_at": "2026-08-24T19:38:50.891171+00:00"
+  },
+  "coinbase:spot:XLM:1h": {
+    "venue": "coinbase",
+    "market_type": "spot",
+    "symbol": "XLM",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 6075,
+    "updated_at": "2026-08-24T19:50:15.113510+00:00"
+  },
+  "kraken:spot:BTC:30m": {
+    "venue": "kraken",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "30m",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 720,
+    "updated_at": "2026-08-24T19:51:23.268940+00:00"
+  },
+  "kraken:spot:BTC:1h": {
+    "venue": "kraken",
+    "market_type": "spot",
+    "symbol": "BTC",
+    "timeframe": "1h",
+    "last_fetched_ts": 1787598000000,
+    "bars_fetched": 721,
+    "updated_at": "2026-08-24T19:51:34.376385+00:00"
+  }
+}

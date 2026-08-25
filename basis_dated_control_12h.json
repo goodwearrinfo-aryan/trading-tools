@@ -1,7 +1,32 @@
 {
-  "positions": {},
+  "positions": {
+    "c369_BTC": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.006599377235894309,
+      "entry_net_apy": 0.05741751955176547,
+      "expiry_ts": 1790323200.0,
+      "spot0": 77824.01,
+      "fut0": 78337.6,
+      "t0": 1787522419.246662,
+      "hold_h": 204.548452947363
+    },
+    "c467_BTC": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.006090537786695952,
+      "entry_net_apy": 0.05198695479863484,
+      "expiry_ts": 1790323200.0,
+      "spot0": 77400.39,
+      "fut0": 77871.8,
+      "t0": 1787538518.1719391,
+      "hold_h": 382.0980416679785
+    }
+  },
   "closed": [],
   "equity": 1000.0,
-  "scans": 308,
+  "scans": 942,
   "timeframe": "12h"
 }

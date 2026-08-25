@@ -1,7 +1,20 @@
 {
-  "positions": {},
+  "positions": {
+    "c504_BTC": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.0065942503272580074,
+      "entry_net_apy": 0.05996933605828189,
+      "expiry_ts": 1790323200.0,
+      "spot0": 79448.0,
+      "fut0": 79971.9,
+      "t0": 1787644294.318204,
+      "hold_h": 44.38576962325085
+    }
+  },
   "closed": [],
   "equity": 1000.0,
-  "scans": 182,
+  "scans": 519,
   "timeframe": "30m"
 }

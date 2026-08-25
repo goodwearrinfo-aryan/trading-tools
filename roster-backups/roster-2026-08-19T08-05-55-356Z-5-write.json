@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "savedAt": "2026-08-19T07:58:59.646Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Michael",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "tip \u001b[17;9HSe\u001b[17;12H \u001b[17;13H\"sha\u001b[17;18He\":\u001b[17;22H\"disabled\"\u001b[17;32H to preven",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "/Users/aryanagarwal/edge-bots-live",
+      "status": "working",
+      "action": "tip \u001b[17;9HSe\u001b[17;12H \u001b[17;13H\"sha\u001b[17;18He\":\u001b[17;22H\"disabled\"\u001b[17;32H to preven",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "opencode --model claude-opus-4-8",
+      "provider": "opencode",
+      "model": "claude-opus-4-8",
+      "isGod": true
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {},
+  "selectedId": "god"
+}

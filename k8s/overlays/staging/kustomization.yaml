@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: edge-bots-staging
+
+resources:
+  - ../../base/deployment.yaml
+
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: edge-bots-app
+      spec:
+        replicas: 2
+      template:
+        spec:
+          containers:
+            - name: app
+              resources:
+                requests:
+                  cpu: "500m"
+                  memory: "512Mi"
+                limits:
+                  cpu: "1000m"
+                  memory: "1Gi"
+
+commonLabels:
+  environment: staging
+
+images:
+  - name: ghcr.io/aryanagarwal/edge-bots
+    newTag: staging-latest

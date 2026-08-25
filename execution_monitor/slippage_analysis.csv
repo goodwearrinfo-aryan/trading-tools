@@ -1,0 +1,31 @@
+bot,timeframe,symbol,avg_slippage_pct,avg_fee_pct,n_trades
+funding,12h,WLD/USDT,"entry_time
+2026-08-17 05:17:58.784966+00:00    0.00001
+2026-08-17 11:36:37.402994+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+funding,12h,XRP/USDT,"entry_time
+2026-08-17 03:40:50.825137+00:00    0.00001
+2026-08-17 10:55:43.091253+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+funding,1h,WLD/USDT,"entry_time
+2026-08-17 05:17:27.147220+00:00    0.00001
+2026-08-17 11:36:19.832295+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+funding,1h,XRP/USDT,"entry_time
+2026-08-17 03:40:19.519968+00:00    0.00001
+2026-08-17 10:55:25.794214+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+funding,4h,WLD/USDT,"entry_time
+2026-08-17 05:17:28.302533+00:00    0.00001
+2026-08-17 11:35:56.849967+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+funding,4h,XRP/USDT,"entry_time
+2026-08-17 03:40:19.275586+00:00    0.00001
+2026-08-17 10:55:06.390003+00:00    0.00001
+Name: fees, dtype: float64",2e-05,2
+pairs,1h,SOL/USDT,"entry_time
+2026-08-17 03:07:34.723636+00:00    0.0
+Name: fees, dtype: float64",0.0,1
+pairs,4h,BCH/USDT,"entry_time
+2026-08-17 08:58:14.844382+00:00    0.0
+Name: fees, dtype: float64",0.0,1

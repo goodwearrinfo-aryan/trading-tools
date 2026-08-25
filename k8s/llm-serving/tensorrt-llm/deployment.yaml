@@ -1,0 +1,145 @@
+# LLM Serving Infrastructure for Edge-Bots
+# TensorRT-LLM / vLLM / SGLang with Tensor Parallelism & Optimizations
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        LLM Serving Infrastructure                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐  │
+│  │  Traefik    │───▶│  TensorRT   │    │    vLLM     │    │   SGLang    │  │
+│  │  Ingress    │    │  (FP8/INT4) │    │  (Cont.     │    │  (FlashAttn)│  │
+│  │  + Auth     │    │  Tensor     │    │   Batching) │    │  + SpecDec  │  │
+│  └─────────────┘    │  Parallelism│    │  + FlashAttn│    │  + PagedAttn│  │
+│                     └─────────────┘    └─────────────┘    └─────────────┘  │
+│                              │                  │                  │       │
+│                              ▼                  ▼                  ▼       │
+│                    ┌──────────────────────────────────────────────────┐   │
+│                    │           Model Registry & Cache                  │   │
+│                    │  (Model versions, A/B testing, Canary deployments)│   │
+│                    └──────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+## Quick Start
+
+```bash
+# Deploy TensorRT-LLM (FP8 on H100/H200)
+kubectl apply -f k8s/llm-serving/tensorrt-llm/
+
+# Deploy vLLM with continuous batching
+kubectl apply -f k8s/llm-serving/vllm/
+
+# Deploy SGLang with speculative decoding
+kubectl apply -f k8s/llm-serving/sglang/
+```
+
+## Model Requirements
+
+| Model | Quantization | GPU | Tensor Parallel | Speculative Decoding |
+|-------|--------------|-----|-----------------|---------------------|
+| Llama-3-70B | FP8 (H100) / INT4 (A100) | 8x H100/A100 | TP=8 | 7B draft model |
+| Llama-3-8B | FP8/INT4 | 1-2x H100/A100 | TP=1-2 | 1B draft |
+| Mixtral-8x7B | FP8/INT4 | 4-8x H100/A100 | TP=4-8 | 7B draft |
+| Qwen2-72B | FP8/INT4 | 8x H100 | TP=8 | 7B draft |
+
+## TensorRT-LLM Deployment (FP8 on H100)
+
+```yaml
+# k8s/llm-serving/tensorrt-llm/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tensorrt-llm
+  namespace: llm-serving
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tensorrt-llm
+  template:
+    spec:
+      containers:
+      - name: tensorrt-llm
+        image: nvcr.io/nvidia/tensorrt-llm:24.06-py3
+        command: ["triton-server", "--model-repository=/models", "--model-control-mode=explicit"]
+        env:
+        - name: MODEL_NAME
+          value: "llama3-70b-fp8"
+        - name: TENSOR_PARALLEL_SIZE
+          value: "8"
+        - name: QUANTIZATION
+          value: "fp8"
+        - name: KV_CACHE_DTYPE
+          value: "fp8"
+        - name: MAX_BATCH_SIZE
+          value: "256"
+        - name: MAX_SEQ_LEN
+          value: "8192"
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+          requests:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+        volumeMounts:
+        - name: model-store
+          mountPath: /models
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+---
+# Service for TensorRT-LLM
+apiVersion: v1
+kind: Service
+metadata:
+  name: tensorrt-llm
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 8000
+    targetPort: 8000
+    name: http
+  - port: 8001
+    targetPort: 8001
+    name: grpc
+  - port: 8002
+    targetPort: 8002
+    name: metrics
+  selector:
+    app: tensorrt-llm
+---
+# HPA for TensorRT-LLM
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tensorrt-llm-hpa
+  namespace: llm-serving
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tensorrt-llm
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+  - type: Resource
+    resource:
+      name: nvidia.com/gpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300

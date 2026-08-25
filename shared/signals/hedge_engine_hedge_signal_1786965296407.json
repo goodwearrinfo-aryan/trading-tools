@@ -1,1 +1,0 @@
-{"source": "hedge_engine", "signal_type": "hedge_signal", "payload": {"hedge_type": "roll_yield", "primary": "term_structure", "hedge": "BTC", "ratio": 1.0, "reason": "quarterly_roll_capture"}, "timestamp": 1786965296.407926, "timeframe": "1h", "venue": "all"}

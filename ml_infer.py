@@ -99,17 +99,16 @@ class MLEntryFilter:
 
 # Global instance (lazy loaded)
 _filter_instance = None
+_filter_lock = threading.Lock()
 
 
 def get_filter(model_version: str = "latest") -> MLEntryFilter:
     """Get or create global filter instance."""
     global _filter_instance
-    with _filter_instance.__class__.__new__(_filter_instance.__class__):
-        pass  # placeholder for thread safety
-    
-    if _filter_instance is None or _filter_instance.model_version != model_version:
-        _filter_instance = MLEntryFilter(model_version)
-    return _filter_instance
+    with _filter_lock:
+        if _filter_instance is None or _filter_instance.model_version != model_version:
+            _filter_instance = MLEntryFilter(model_version)
+        return _filter_instance
 
 
 def ml_entry_signal(
