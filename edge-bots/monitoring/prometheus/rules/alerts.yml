@@ -1,0 +1,199 @@
+groups:
+  - name: edge-bots-alerts
+    interval: 30s
+    rules:
+      # High-level alerts
+      - alert: EdgeBotsDown
+        expr: up{job="edge-bots-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Edge Bots instance {{ $labels.instance }} is down"
+          description: "{{ $labels.instance }} has been down for more than 1 minute."
+
+      - alert: EdgeBotsHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="edge-bots-app",code=~"5.."}[5m])) 
+          / sum(rate(http_requests_total{job="edge-bots-app"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.instance }}"
+          description: "Error rate is {{ $value | humanizePercentage }} for the last 5 minutes."
+
+      # Execution Engine alerts
+      - alert: ExecutionEngineDrawdownHalt
+        expr: |
+          execution_engine_drawdown_halt{job="edge-bots-app"} == 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Execution engine drawdown halt triggered"
+          description: "Daily drawdown limit exceeded, trading halted."
+
+      - alert: ExecutionEngineHighDrawdown
+        expr: |
+          execution_engine_drawdown_pct{job="edge-bots-app"} > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Execution engine drawdown at {{ $value | humanizePercentage }}"
+          description: "Current drawdown is {{ $value | humanizePercentage }}"
+
+      - alert: ExecutionEngineNoPositions
+        expr: |
+          execution_engine_open_positions{job="edge-bots-app"} == 0
+        for: 1h
+        labels:
+          severity: info
+        annotations:
+          summary: "No open positions for 1 hour"
+          description: "Execution engine has no open positions."
+
+      - alert: ExecutionEngineHighConsecutiveFailures
+        expr: |
+          execution_engine_consecutive_failures{job="edge-bots-app"} >= 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High consecutive failures: {{ $value }}"
+          description: "{{ $value }} consecutive failures detected."
+
+      # ML Model alerts
+      - alert: MLModelDriftDetected
+        expr: |
+          ml_model_drift_detected{job="edge-bots-app"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ML model drift detected"
+          description: "Model prediction distribution has shifted significantly."
+
+      - alert: MLModelLowAccuracy
+        expr: |
+          ml_model_accuracy{job="edge-bots-app"} < 0.52
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ML model accuracy below threshold"
+          description: "Model accuracy is {{ $value | humanizePercentage }}"
+
+      # Risk management alerts
+      - alert: HighDrawdown
+        expr: |
+          execution_engine_daily_drawdown_pct{job="edge-bots-app"} > 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Daily drawdown exceeds 5%"
+          description: "Current daily drawdown is {{ $value }}%"
+
+      - alert: ChannelPositionLimitExceeded
+        expr: |
+          execution_engine_channel_positions{job="edge-bots-app"} > 5
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Channel {{ $labels.channel }} has {{ $value }} positions"
+          description: "Position limit exceeded for channel {{ $labels.channel }}"
+
+      # System alerts
+      - alert: HighMemoryUsage
+        expr: |
+          (container_memory_usage_bytes{container="app"} / container_spec_memory_limit_bytes{container="app"}) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.pod }}"
+          description: "Memory usage is {{ $value | humanizePercentage }} of limit"
+
+      - alert: HighCPUUsage
+        expr: |
+          (rate(container_cpu_usage_seconds_total{container="app"}[5m]) / container_spec_cpu_quota{container="app"} / container_spec_cpu_period{container="app"}) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.pod }}"
+          description: "CPU usage is {{ $value | humanizePercentage }} of limit"
+
+      # Database alerts
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL instance is not responding."
+
+      - alert: PostgreSQLHighConnections
+        expr: |
+          pg_stat_activity_count / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL connections at {{ $value | humanizePercentage }}"
+          description: "Connection pool is {{ $value | humanizePercentage }} full"
+
+      # Redis alerts
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is down"
+          description: "Redis instance is not responding."
+
+      - alert: RedisHighMemory
+        expr: |
+          redis_memory_used_bytes / redis_memory_max_bytes > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Redis memory usage is {{ $value | humanizePercentage }} of max"
+
+      # Vault alerts
+      - alert: VaultSealed
+        expr: vault_sealed == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Vault is sealed"
+          description: "HashiCorp Vault is sealed and needs unsealing."
+
+      # Kubernetes alerts
+      - alert: PodCrashLooping
+        expr: |
+          increase(kube_pod_container_status_restarts_total[15m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.pod }} is crash looping"
+          description: "Pod has restarted {{ $value }} times in the last 15 minutes."
+
+      - alert: PodNotReady
+        expr: |
+          kube_pod_status_ready{condition="true"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.pod }} is not ready"
+          description: "Pod has been not ready for more than 5 minutes."

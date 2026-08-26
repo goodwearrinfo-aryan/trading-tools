@@ -1,0 +1,1 @@
+{"source": "basis_dated", "signal_type": "basis", "payload": {"sym": "BTC/USDT", "venue": "binance", "basis": 0.004566622229359228, "ann_basis": 0.042298876888488664, "days": 39}, "timestamp": 1786918546.9874802, "timeframe": "30m", "venue": "binance"}

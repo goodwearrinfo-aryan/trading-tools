@@ -1,0 +1,101 @@
+# Model Downloader & Converter Job
+# Downloads models from HuggingFace, converts to FP8/INT4, and stores in PVC
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-downloader
+  namespace: llm-serving
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: model-downloader
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+      - name: hf-token
+        secret:
+          secretName: hf-token
+          optional: true
+      containers:
+      - name: downloader
+        image: ghcr.io/aryanagarwal/model-downloader:v1.0.0
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token
+              key: token
+              optional: true
+        - name: MODELS_TO_DOWNLOAD
+          value: |
+            llama3-70b-fp8
+            llama3-8b-fp8
+            llama3-70b-int4
+            llama3-8b-fp8
+            mixtral-8x7b-fp8
+            qwen2-72b-fp8
+        - name: TARGET_QUANTIZATION
+          value: "fp8,int4"
+        - name: HF_HOME
+          value: "/models/.cache/huggingface"
+        - name: HF_HUB_ENABLE_HF_TRANSFER
+          value: "1"
+        - name: HF_HUB_CACHE
+          value: "/models/.cache/huggingface"
+        resources:
+          limits:
+            memory: "64Gi"
+            cpu: "16"
+            nvidia.com/gpu: "1"
+          requests:
+            memory: "32Gi"
+            cpu: "8"
+            nvidia.com/gpu: "1"
+        volumeMounts:
+        - name: model-store
+          mountPath: /models
+        - name: hf-cache
+          mountPath: /models/.cache/huggingface
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+      - name: hf-cache
+        emptyDir:
+          sizeLimit: 100Gi
+---
+# ServiceAccount for model downloader
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: model-downloader
+  namespace: llm-serving
+---
+# Role for model downloader
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: model-downloader
+  namespace: llm-serving
+rules:
+- apiGroups: [""]
+  resources: ["pods", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+# RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: model-downloader
+  namespace: llm-serving
+subjects:
+- kind: ServiceAccount
+  name: model-downloader
+  namespace: llm-serving
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: model-downloader

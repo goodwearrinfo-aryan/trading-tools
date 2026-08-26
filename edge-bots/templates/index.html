@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge Bots Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .ws-connected { background-color: #10b981; }
+        .ws-disconnected { background-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <header class="mb-8 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Edge Bots Dashboard</h1>
+            <div class="flex items-center gap-4">
+                <span id="ws-status" class="w-3 h-3 rounded-full ws-disconnected pulse"></span>
+                <span id="last-update" class="text-sm text-gray-400 font-mono">--</span>
+            </div>
+        </header>
+
+        <!-- P&L Summary Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-8" id="pnl-cards">
+            <!-- populated by JS -->
+        </section>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Positions Panel -->
+            <section class="lg:col-span-2 bg-gray-800 rounded-xl p-6">
+                <h2 class="text-lg font-semibold mb-4 flex justify-between items-center">
+                    Open Positions
+                    <span id="pos-count" class="text-sm text-gray-400 font-mono">0</span>
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm font-mono">
+                        <thead>
+                            <tr class="text-left text-gray-400 border-b border-gray-700">
+                                <th class="pb-2 px-2">Bot</th>
+                                <th class="pb-2 px-2">Symbol</th>
+                                <th class="pb-2 px-2">Side</th>
+                                <th class="pb-2 px-2">Entry</th>
+                                <th class="pb-2 px-2">Current</th>
+                                <th class="pb-2 px-2">Unreal. P&L</th>
+                                <th class="pb-2 px-2">Hold</th>
+                            </tr>
+                        </thead>
+                        <tbody id="positions-body">
+                            <tr><td colspan="7" class="py-8 text-center text-gray-500">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Right Panel: Gate + Alerts -->
+            <section class="space-y-6">
+                <!-- Graduation Gate -->
+                <section class="bg-gray-800 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">Graduation Gate</h2>
+                    <div class="space-y-3" id="gate-verdicts">
+                        <div class="text-center text-gray-500 py-4">Loading...</div>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-900 rounded text-xs text-gray-400">
+                        <strong>Depleted Sharpe (DSR) > 0.95 + CI > 0 + beats control</strong> = GRADUATE
+                    </div>
+                </section>
+
+                <!-- Recent Alerts -->
+                <section class="bg-gray-800 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">Recent Alerts</h2>
+                    <div class="max-h-96 overflow-y-auto space-y-2" id="alerts-list">
+                        <div class="text-center text-gray-500 py-4">Loading...</div>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const ws = new WebSocket(`ws://${window.location.host}/ws`);
+        const statusEl = document.getElementById('ws-status');
+        const updateEl = document.getElementById('last-update');
+
+        ws.onopen = () => {
+            statusEl.className = 'w-3 h-3 rounded-full ws-connected pulse';
+        };
+        ws.onclose = () => {
+            statusEl.className = 'w-3 h-3 rounded-full ws-disconnected';
+            setTimeout(() => location.reload(), 5000);
+        };
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            renderAll(data);
+            updateEl.textContent = new Date(data.ts).toLocaleTimeString();
+        };
+
+        function renderAll(data) {
+            renderPnl(data.pnl);
+            renderPositions(data.positions);
+            renderGate(data.gate);
+            renderAlerts(data.alerts);
+        }
+
+        function renderPnl(pnl) {
+            const container = document.getElementById('pnl-cards');
+            const bots = ['funding', 'basis', 'vol', 'pairs', 'xfund', 'basis_dated'];
+            container.innerHTML = bots.map(bot => {
+                const d = pnl[bot] || {equity: 1000, pnl: 0, closed: 0, wr: 0};
+                const pnlColor = d.pnl >= 0 ? 'text-green-400' : 'text-red-400';
+                return `
+                    <div class="bg-gray-800 rounded-xl p-4">
+                        <div class="font-semibold capitalize">${bot.replace('_', ' ')}</div>
+                        <div class="text-2xl font-mono ${pnlColor} mt-1">${d.pnl >= 0 ? '+' : ''}${d.pnl.toFixed(2)}</div>
+                        <div class="text-xs text-gray-400 mt-1">Eq: $${d.equity.toFixed(2)}</div>
+                        <div class="text-xs text-gray-500 mt-1">${d.closed} closed • WR: ${d.wr.toFixed(0)}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPositions(positions) {
+            const tbody = document.getElementById('positions-body');
+            const countEl = document.getElementById('pos-count');
+            let rows = [];
+            let total = 0;
+            for (const [bot, pos] of Object.entries(positions)) {
+                for (const [key, p] of Object.entries(pos)) {
+                    total++;
+                    const side = p.sign === 1 ? 'Long' : 'Short';
+                    const sideClass = p.sign === 1 ? 'text-green-400' : 'text-red-400';
+                    const entry = p.pp0 || p.pa0 || p.spot0 || p.phi0 || p.plo0 || 'N/A';
+                    const current = 'N/A'; // Would need live price
+                    const unreal = 'N/A';
+                    const hold = p.hold_h ? `${p.hold_h.toFixed(1)}h` : 'N/A';
+                    rows.push(`
+                        <tr class="border-b border-gray-700 hover:bg-gray-700/50">
+                            <td class="py-2 px-2 capitalize">${bot.replace('_', ' ')}</td>
+                            <td class="py-2 px-2">${key.split('|')[0] || key}</td>
+                            <td class="py-2 px-2 ${sideClass}">${side}</td>
+                            <td class="py-2 px-2">${typeof entry === 'number' ? entry.toFixed(4) : entry}</td>
+                            <td class="py-2 px-2 text-gray-400">${current}</td>
+                            <td class="py-2 px-2 text-gray-400">${unreal}</td>
+                            <td class="py-2 px-2">${hold}</td>
+                        </tr>
+                    `);
+                }
+            }
+            countEl.textContent = total;
+            tbody.innerHTML = rows.length ? rows.join('') :
+                '<tr><td colspan="7" class="py-8 text-center text-gray-500">No open positions</td></tr>';
+        }
+
+        function renderGate(gate) {
+            const container = document.getElementById('gate-verdicts');
+            const verdicts = gate.verdicts || {};
+            const colors = {
+                'GRADUATE': 'bg-green-900/30 text-green-400',
+                'PROMISING': 'bg-yellow-900/30 text-yellow-400',
+                'NULL': 'bg-red-900/30 text-red-400',
+                'NULL(≤control)': 'bg-red-900/30 text-red-400',
+                'ACCUMULATING': 'bg-blue-900/30 text-blue-400',
+            };
+            if (Object.keys(verdicts).length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-4">No gate data</div>';
+                return;
+            }
+            container.innerHTML = Object.entries(verdicts).map(([bot, verdict]) => {
+                const color = colors[verdict] || 'bg-gray-700 text-gray-300';
+                return `
+                    <div class="flex justify-between items-center p-3 rounded-lg ${color} border border-current/20">
+                        <span class="font-medium capitalize">${bot.replace('_', ' ')}</span>
+                        <span class="font-mono font-semibold px-2 py-0.5 rounded">${verdict}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAlerts(alerts) {
+            const container = document.getElementById('alerts-list');
+            if (!alerts.length) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-4">No alerts</div>';
+                return;
+            }
+            container.innerHTML = alerts.slice(0, 20).map(a => {
+                const ts = a.ts ? new Date(a.ts).toLocaleString() : 'unknown';
+                let text = '';
+                if (a.type === 'gate') {
+                    text = `[GATE] ${a.bot}: ${a.verdict}`;
+                } else if (a.signal) {
+                    text = a.signal;
+                } else {
+                    text = JSON.stringify(a).slice(0, 120);
+                }
+                return `
+                    <div class="p-3 bg-gray-900 rounded border-l-4 border-blue-500 text-sm">
+                        <div class="text-gray-400 font-mono">${ts}</div>
+                        <div class="text-gray-200 mt-1">${text}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initial render from server-side data
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPnl({{ pnl | tojson }});
+            renderPositions({{ positions | tojson }});
+            renderGate({{ gate | tojson }});
+            renderAlerts({{ alerts | tojson }});
+        });
+    </script>
+</body>
+</html>

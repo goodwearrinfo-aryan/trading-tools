@@ -1,0 +1,46 @@
+{
+  "positions": {
+    "BTC|BTC/USDT:USDT-260925": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.004845520056566589,
+      "entry_net_apy": 0.03905211282093035,
+      "expiry_ts": 1790323200.0,
+      "spot0": 79764.4,
+      "fut0": 80150.9,
+      "depth": 3363.9775999999997,
+      "vol": 2423077724.9177017,
+      "t0": 1787621572.1012962,
+      "timeframe": "30m",
+      "roll_count": 0
+    }
+  },
+  "closed": [
+    {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.004566622229359228,
+      "entry_net_apy": 0.028300934148205923,
+      "expiry_ts": 1790323200.0,
+      "spot0": 63145.14,
+      "fut0": 63433.5,
+      "depth": 5138.0409,
+      "vol": 283897984.0254223,
+      "t0": 1786906034.584298,
+      "timeframe": "30m",
+      "roll_count": 0,
+      "exit_net_apy": 0.0029,
+      "pnl": 0.3067,
+      "ts": "2026-08-25T01:17:32.870881+00:00",
+      "rolled": false,
+      "days_left": 31.279480661413185
+    }
+  ],
+  "equity": 1000.3066622229359,
+  "scans": 577,
+  "candidates": {},
+  "roll_schedule": {},
+  "timeframe": "30m"
+}

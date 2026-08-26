@@ -1,0 +1,25 @@
+{
+  "positions": {
+    "BTC|BTC/USDT:USDT-260925": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.004488209278823154,
+      "entry_net_apy": 0.027462418924451795,
+      "expiry_ts": 1790323200.0,
+      "spot0": 63100.89,
+      "fut0": 63384.1,
+      "depth": 36888.9432,
+      "vol": 272308472.9956417,
+      "t0": 1786891741.790882,
+      "timeframe": "4h",
+      "roll_count": 0
+    }
+  },
+  "closed": [],
+  "equity": 1000.0,
+  "scans": 646,
+  "candidates": {},
+  "roll_schedule": {},
+  "timeframe": "4h"
+}

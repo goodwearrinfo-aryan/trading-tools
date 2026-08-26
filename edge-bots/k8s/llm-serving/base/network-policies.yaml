@@ -1,0 +1,145 @@
+# Network Policies for LLM Serving
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: llm-serving-ingress
+  namespace: llm-serving
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    - namespaceSelector:
+        matchLabels:
+          name: edge-bots
+    - podSelector:
+        matchLabels:
+          app: llm-gateway
+    - namespaceSelector:
+      matchLabels:
+        name: monitoring
+    - namespaceSelector:
+      matchLabels:
+        name: vault
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 9090
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: vault
+    ports:
+    - protocol: TCP
+      port: 8200
+  - to:
+    - namespaceSelector:
+      matchLabels:
+        name: redis
+    ports:
+    - protocol: TCP
+      port: 6379
+  - to:
+    - namespaceSelector:
+      matchLabels:
+        name: monitoring
+    ports:
+    - protocol: TCP
+      port: 9090
+  - to:
+    - namespaceSelector:
+      matchLabels:
+        name: redis
+    ports:
+    - protocol: TCP
+      port: 6379
+---
+# Deny all traffic to model store from non-LLM services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-store-access
+  namespace: llm-serving
+spec:
+  podSelector:
+    matchLabels:
+      app: model-store
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: model-registry
+    - podSelector:
+        matchLabels:
+          app: tensorrt-llm
+    - podSelector:
+        matchLabels:
+          app: vllm
+    - podSelector:
+        matchLabels:
+          app: sglang
+    - podSelector:
+        matchLabels:
+          app: llm-gateway
+    - podSelector:
+        matchLabels:
+          app: model-downloader
+    - podSelector:
+        matchLabels:
+          app: tensorrt-llm
+    - podSelector:
+        matchLabels:
+          app: vllm
+    - podSelector:
+        matchLabels:
+          app: sglang
+  policyTypes:
+  - Ingress
+---
+# Egress policy for external model downloads (HuggingFace)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-download-egress
+  namespace: llm-serving
+spec:
+  podSelector:
+    matchLabels:
+      app: model-downloader
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: external
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  ports:
+  - protocol: TCP
+    port: 443
+  - protocol: TCP
+    port: 80

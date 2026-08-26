@@ -1,0 +1,70 @@
+name: edge-bots (gate + analyst + quant pipeline, daily)
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: edge-bots-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ALERT_ISSUE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify environment
+        run: |
+          python3 -c "import ccxt, numpy, pandas, scipy, sklearn, lightgbm, fastapi; print('All imports OK')"
+
+      - name: Run gate + analyst
+        run: |
+          for f in gate.py edge_analyst.py; do
+            echo "::group::$f"
+            timeout 60 python3 "$f" || echo "::warning::$f exited non-zero"
+            echo "::endgroup::"
+          done
+
+      - name: Run quant pipeline (daily)
+        run: |
+          for f in grid_analyzer.py regime_backtest.py portfolio_analytics.py execution_monitor.py; do
+            echo "::group::$f"
+            timeout 120 python3 "$f" || echo "::warning::$f exited non-zero"
+            echo "::endgroup::"
+          done
+
+      - name: Commit state
+        run: |
+          git config user.name "edge-bots-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- '*_state.json' '*_control.json'
+          git add -A -- 'regime_*/' 'signal_*/' 'ml_*/' 'grid_*/' 'portfolio_*/' 'execution_*/'
+          if ! git diff --cached --quiet; then
+            git commit -m "state: gate + analyst + quant $(date -u +%FT%TZ)"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep $((i * 3))
+            done
+          fi

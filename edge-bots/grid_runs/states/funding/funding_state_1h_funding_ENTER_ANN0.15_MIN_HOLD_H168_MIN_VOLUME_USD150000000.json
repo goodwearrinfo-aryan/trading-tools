@@ -1,0 +1,22 @@
+{
+  "positions": {
+    "WLD/USDT:USDT": {
+      "sign": -1,
+      "ann0": -0.45893639999999997,
+      "pp0": 0.3181,
+      "sp0": 0.3182,
+      "depth": 53492,
+      "funding": 0.07813990028035762,
+      "t0": 1787031466.91739,
+      "last_ts": 1787116969.442964
+    }
+  },
+  "closed": [],
+  "equity": 1000.0,
+  "funding_collected": 0.0,
+  "scans": 287,
+  "candidates": {
+    "ACE/USDT:USDT": 286
+  },
+  "timeframe": "1h"
+}

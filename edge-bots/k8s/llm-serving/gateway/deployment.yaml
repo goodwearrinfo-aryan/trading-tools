@@ -1,0 +1,199 @@
+# LLM Gateway - Routes requests to TensorRT-LLM, vLLM, or SGLang
+# Handles model selection, quantization, tensor parallelism, and optimization routing
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-gateway
+  namespace: llm-serving
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: llm-gateway
+  template:
+    spec:
+      containers:
+      - name: llm-gateway
+        image: ghcr.io/aryanagarwal/llm-gateway:v1.0.0
+        ports:
+        - containerPort: 8000
+          name: http
+        - containerPort: 8001
+          name: grpc
+        env:
+        - name: MODEL_REGISTRY_URL
+          value: "http://model-registry:8080"
+        - name: TENSORRT_LLM_URL
+          value: "http://tensorrt-llm:8000"
+        - name: VLLM_URL
+          value: "http://vllm:8000"
+        - name: SGLANG_URL
+          value: "http://sglang:30000"
+        - name: REDIS_URL
+          value: "redis://redis:6379/1"
+        - name: LOG_LEVEL
+          value: "INFO"
+        ports:
+        - containerPort: 8000
+          name: http
+        - containerPort: 8001
+          name: grpc
+        resources:
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: config
+        configMap:
+          name: llm-gateway-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-gateway-config
+  namespace: llm-serving
+data:
+  gateway.yaml: |
+    gateway:
+      host: "0.0.0.0"
+      port: 8000
+      workers: 4
+      timeout: 300
+      
+    routing:
+      # Route based on model, quantization, and optimization needs
+      rules:
+        - name: "tensorrt-fp8-h100"
+          condition: "model.contains('70b') and quantization == 'fp8' and gpu_type == 'h100'"
+          backend: "tensorrt-llm"
+          priority: 100
+          
+        - name: "tensorrt-int4-a100"
+          condition: "model.contains('70b') and quantization == 'int4' and gpu_type == 'a100'"
+          backend: "tensorrt-llm"
+          priority: 90
+          
+        - name: "vllm-continuous-batching"
+          condition: "quantization in ['awq', 'gptq', 'int4'] and batch_size > 32"
+          backend: "vllm"
+          priority: 80
+          
+        - name: "sglang-speculative"
+          condition: "speculative_decoding == true and model.contains('70b')"
+          backend: "sglang"
+          priority: 90
+          
+        - name: "sglang-flash-attention"
+          condition: "flash_attention == true and model.contains('70b')"
+          backend: "sglang"
+          priority: 85
+          
+        - name: "vllm-default"
+          condition: "true"
+          backend: "vllm"
+          priority: 10
+      
+    backends:
+      tensorrt-llm:
+        url: "http://tensorrt-llm:8000"
+        health_check: "/health"
+        timeout: 300
+        max_concurrent: 256
+        supports:
+          - fp8
+          - int4
+          - int8
+          - tensor_parallel
+          - paged_attention
+          
+        vllm:
+          url: "http://vllm:8000"
+          health_check: "/health"
+          timeout: 300
+          max_concurrent: 256
+          supports:
+            - awq
+            - gptq
+            - int4
+            - int8
+            - continuous_batching
+            - flash_attention
+            - prefix_caching
+            - speculative_decoding
+            
+        sglang:
+          url: "http://sglang:30000"
+          health_check: "/health"
+          timeout: 300
+          max_concurrent: 512
+          supports:
+            - fp8
+            - int4
+            - flash_attention_2
+            - paged_attention
+            - speculative_decoding
+            - eagle_draft
+            - torch_compile
+            
+    routing:
+      algorithm: "priority"
+      fallback: "vllm"
+      health_check_interval: 30
+      circuit_breaker:
+        failure_threshold: 5
+        timeout: 60
+        half_open_requests: 3
+      
+    caching:
+      enabled: true
+      backend: "redis"
+      ttl_seconds: 3600
+      max_size_mb: 1024
+      key_prefix: "llm:cache:"
+      
+    observability:
+      metrics_enabled: true
+      tracing_enabled: true
+      logging_level: "INFO"
+      
+    rate_limiting:
+      enabled: true
+      requests_per_minute: 1000
+      burst: 100
+      per_model_limits:
+        "llama3-70b": 100
+        "llama3-8b": 500
+        "mixtral-8x7b": 50
+        
+    model_defaults:
+      llama3-70b:
+        quantization: "fp8"
+        tensor_parallel: 8
+        max_batch_size: 256
+        max_seq_len: 8192
+      llama3-8b:
+        quantization: "fp8"
+        tensor_parallel: 2
+        max_batch_size: 512
+        max_seq_len: 4096
+      mixtral-8x7b:
+        quantization: "fp8"
+        tensor_parallel: 4
+        max_batch_size: 128
+        max_seq_len: 8192

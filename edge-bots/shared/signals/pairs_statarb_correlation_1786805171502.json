@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "ETH~BTC", "zscore": 0.8637023768255686, "correlation": 0.848248432475879}, "timestamp": 1786805171.502926, "timeframe": "12h", "venue": "all"}

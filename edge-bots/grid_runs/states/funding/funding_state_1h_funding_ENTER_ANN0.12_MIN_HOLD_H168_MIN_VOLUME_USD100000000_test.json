@@ -1,0 +1,13 @@
+{
+  "positions": {},
+  "closed": [],
+  "equity": 1000.0,
+  "funding_collected": 0.0,
+  "scans": 5,
+  "candidates": {
+    "ACE/USDT:USDT": 5,
+    "COW/USDT:USDT": 5,
+    "WAL/USDT:USDT": 5
+  },
+  "timeframe": "1h"
+}

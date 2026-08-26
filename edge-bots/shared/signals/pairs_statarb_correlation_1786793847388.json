@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "AVAX~SOL", "zscore": 0.9608613144399049, "correlation": -0.3326733354468586}, "timestamp": 1786793847.3888, "timeframe": "12h", "venue": "all"}

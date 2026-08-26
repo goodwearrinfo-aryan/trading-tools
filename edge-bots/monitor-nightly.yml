@@ -1,0 +1,15 @@
+name: Monitor-Nightly
+on:
+  schedule:
+    - cron: '0 3 * * *'
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run monitor
+        run: python - <<'PY'
+import datetime, sys
+print(f"Monitor executed at {datetime.datetime.utcnow().isoformat()} UTC")
+PY

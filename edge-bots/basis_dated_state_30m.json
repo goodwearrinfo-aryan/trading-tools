@@ -1,0 +1,37 @@
+{
+  "positions": {
+    "BTC|BTC/USDT:USDT-261225": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-261225",
+      "entry_gross": 0.015596038702131628,
+      "entry_net_apy": 0.03940941911895557,
+      "expiry_ts": 1798185600.0,
+      "spot0": 63150.01,
+      "fut0": 64134.9,
+      "depth": 5579.5554,
+      "vol": 283837939.819999,
+      "t0": 1786905742.287853,
+      "timeframe": "30m"
+    },
+    "BTC|BTC/USDT:USDT-260925": {
+      "ccy": "BTC",
+      "spot_sym": "BTC/USDT",
+      "fut_sym": "BTC/USDT:USDT-260925",
+      "entry_gross": 0.0052797200100302795,
+      "entry_net_apy": 0.03527842828872254,
+      "expiry_ts": 1790323200.0,
+      "spot0": 63527.99,
+      "fut0": 63863.4,
+      "depth": 5043.7193,
+      "vol": 469329480.6911201,
+      "t0": 1786944443.5630422,
+      "timeframe": "30m"
+    }
+  },
+  "closed": [],
+  "equity": 1000.0,
+  "scans": 583,
+  "candidates": {},
+  "timeframe": "30m"
+}

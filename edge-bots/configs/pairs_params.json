@@ -1,0 +1,9 @@
+{
+  "WINDOW": 240,
+  "ENTER_Z": 2.0,
+  "EXIT_Z": 0.5,
+  "STOP_Z": 4.0,
+  "NOTIONAL": 100.0,
+  "MAX_OPEN": 20,
+  "MIN_HOLD_H": 0
+}

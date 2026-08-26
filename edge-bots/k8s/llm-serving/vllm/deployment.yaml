@@ -1,0 +1,121 @@
+# vLLM Deployment with Continuous Batching & Speculative Decoding
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: llm-serving
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    spec:
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:v0.6.0
+        command:
+        - python
+        - -m
+        - vllm.entrypoints.openai.api_server
+        args:
+        - --model=/models/llama3-70b-int4
+        - --tensor-parallel-size=8
+        - --quantization=awq
+        - --max-model-len=8192
+        - --max-num-batched-tokens=8192
+        - --max-num-seqs=256
+        - --enable-chunked-prefill
+        - --enable-prefix-caching
+        - --speculative-model=/models/llama3-8b-int4
+        - --num-speculative-tokens=5
+        - --speculative-draft-tensor-parallel-size=2
+        - --gpu-memory-utilization=0.9
+        - --kv-cache-dtype=fp8
+        - --enable-prefix-caching
+        - --disable-log-requests
+        - --uvicorn-log-level=warning
+        env:
+        - name: VLLM_USE_FLASH_ATTN
+          value: "1"
+        - name: VLLM_USE_TRITON_FLASH_ATTN
+          value: "1"
+        - name: CUDA_VISIBLE_DEVICES
+          value: "0,1,2,3,4,5,6,7"
+        - name: PYTORCH_CUDA_ALLOC_CONF
+          value: "max_split_size_mb:128"
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+          requests:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+        volumeMounts:
+        - name: model-store
+          mountPath: /models
+        - name: shm
+          mountPath: /dev/shm
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 32Gi
+---
+# Service for vLLM
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 8000
+    targetPort: 8000
+    name: http
+  - port: 8001
+    targetPort: 8001
+    name: metrics
+  selector:
+    app: vllm
+---
+# HPA for vLLM with custom metrics
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: vllm-hpa
+  namespace: llm-serving
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: vllm
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+  - type: Pods
+    pods:
+      metric:
+        name: vllm:num_requests_waiting
+      target:
+        type: AverageValue
+        averageValue: "10"
+  - type: Resource
+    resource:
+      name: nvidia.com/gpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 30
+    scaleDown:
+      stabilizationWindowSeconds: 180

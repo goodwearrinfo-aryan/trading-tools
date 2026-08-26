@@ -1,0 +1,241 @@
+# Model Registry & Cache Service
+# Manages model versions, A/B testing, canary deployments, and caching
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-registry
+  namespace: llm-serving
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: model-registry
+  template:
+    spec:
+      containers:
+      - name: model-registry
+        image: ghcr.io/aryanagarwal/model-registry:v1.0.0
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: grpc
+        env:
+        - name: MODEL_STORE_PATH
+          value: "/models"
+        - name: CACHE_SIZE_GB
+          value: "200"
+        - name: REDIS_URL
+          value: "redis://redis:6379/1"
+        - name: VAULT_ADDR
+          value: "http://vault:8200"
+        - name: VAULT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: vault-token
+              key: token
+        resources:
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: model-store
+          mountPath: /models
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-registry
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+  - port: 8081
+    targetPort: 8081
+    name: grpc
+  selector:
+    app: model-registry
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-registry-grpc
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 8081
+    targetPort: 8081
+  selector:
+    app: model-registry
+  clusterIP: None
+---
+# ConfigMap for model registry configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-registry-config
+  namespace: llm-serving
+data:
+  config.yaml: |
+    registry:
+      model_store_path: "/models"
+      cache_size_gb: 200
+      max_model_versions: 10
+      default_model: "llama3-70b-fp8"
+      
+    models:
+      - name: "llama3-70b-fp8"
+        path: "/models/llama3-70b-fp8"
+        tensor_parallel: 8
+        quantization: "fp8"
+        max_batch_size: 256
+        max_seq_len: 8192
+        draft_model: "llama3-8b-fp8"
+        
+      - name: "llama3-8b-fp8"
+        path: "/models/llama3-8b-fp8"
+        tensor_parallel: 2
+        quantization: "fp8"
+        max_batch_size: 512
+        max_seq_len: 4096
+        
+      - name: "llama3-70b-int4"
+        path: "/models/llama3-70b-int4"
+        tensor_parallel: 8
+        quantization: "int4"
+        max_batch_size: 256
+        max_seq_len: 8192
+        
+      - name: "mixtral-8x7b-fp8"
+        path: "/models/mixtral-8x7b-fp8"
+        tensor_parallel: 4
+        quantization: "fp8"
+        max_batch_size: 128
+        max_seq_len: 8192
+        
+      - name: "qwen2-72b-fp8"
+        path: "/models/qwen2-72b-fp8"
+        tensor_parallel: 8
+        quantization: "fp8"
+        max_batch_size: 128
+        max_seq_len: 8192
+
+    ab_testing:
+      enabled: true
+      traffic_split:
+        control: 0.9
+        canary: 0.1
+      metrics:
+        - latency_p99
+        - error_rate
+        - throughput
+      decision_threshold:
+        latency_p99_improvement: 0.1
+        error_rate_reduction: 0.1
+        
+    canary_deployment:
+      enabled: true
+      stages:
+        - name: "canary"
+          traffic: 0.05
+          duration: "1h"
+          metrics:
+            - error_rate < 0.01
+            - p99_latency < 500ms
+        - name: "staging"
+          traffic: 0.25
+          duration: "2h"
+          metrics:
+            - error_rate < 0.005
+            - p99_latency < 400ms
+        - name: "production"
+          traffic: 1.0
+          metrics:
+            - error_rate < 0.001
+            - p99_latency < 300ms
+      
+    cache:
+      enabled: true
+      size_gb: 200
+      ttl_hours: 24
+      eviction_policy: "lru"
+      warmup_on_startup: true
+      
+    monitoring:
+      metrics_port: 9090
+      health_check_interval: 30s
+      alert_thresholds:
+        error_rate: 0.01
+        p99_latency_ms: 1000
+        queue_depth: 100
+---
+# PVC for model storage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store-pvc
+  namespace: llm-serving
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 500Gi
+  storageClassName: fast-ssd
+---
+# Service for Model Registry
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-registry
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+  - port: 8081
+    targetPort: 8081
+    name: grpc
+  selector:
+    app: model-registry
+---
+# ServiceMonitor for Prometheus
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: model-registry-monitor
+  namespace: llm-serving
+spec:
+  selector:
+    matchLabels:
+      app: model-registry
+  endpoints:
+  - port: http
+    interval: 15s
+    path: /metrics
+  selector:
+    matchLabels:
+      app: model-registry

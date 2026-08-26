@@ -1,0 +1,12 @@
+{
+  "VENUES": ["binance", "bybit", "okx"],
+  "FEE": {"binance": 0.0005, "bybit": 0.0006, "okx": 0.0005},
+  "UNIV": ["BTC", "ETH", "SOL", "XRP", "DOGE", "BNB", "ADA", "AVAX", "LINK", "LTC", "ARB", "OP", "APT", "INJ", "FIL", "DOT", "NEAR", "UNI", "SUI", "TON", "TRX", "BCH", "ATOM", "MATIC"],
+  "ENTER_ANN": 0.10,
+  "ENTER_PERSIST": 3,
+  "EXIT_ANN": 0.04,
+  "MIN_DEPTH": 10000.0,
+  "NOTIONAL": 100.0,
+  "MAX_OPEN": 15,
+  "MAX_HOLD_H": 240
+}

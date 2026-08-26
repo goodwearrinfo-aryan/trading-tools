@@ -1,0 +1,12 @@
+name: Fix-It-Bot
+on:
+  schedule:
+    - cron: '0 2 * * *'
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run fix script
+        run: python fix_script.py

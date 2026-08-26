@@ -1,0 +1,1 @@
+{"source": "pairs_statarb", "signal_type": "correlation", "payload": {"pair": "ATOM~ETH", "zscore": -0.15468197139868028, "correlation": -0.48271689136184615}, "timestamp": 1786798879.342947, "timeframe": "12h", "venue": "all"}

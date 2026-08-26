@@ -1,0 +1,229 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edge-bots
+  labels:
+    app: edge-bots
+    environment: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-bots-config
+  namespace: edge-bots
+data:
+  PYTHONPATH: "/app"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PORT: "8081"
+  EDGE_BOTS_LOG_LEVEL: "INFO"
+  EDGE_BOTS_DATA_DIR: "/app/data"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: edge-bots-secrets
+  namespace: edge-bots
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "changeme"
+  POSTGRES_DSN: "postgresql://edge_bots:changeme@postgres:5432/edge_bots"
+  REDIS_URL: "redis://redis:6379/0"
+  VAULT_ADDR: "http://vault:8200"
+  VAULT_TOKEN: "root"
+  GRAFANA_PASSWORD: "admin"
+  SLACK_WEBHOOK_URL: ""
+  ALERT_WEBHOOK_URL: ""
+  IMESSAGE_RECIPIENT: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-bots-app
+  namespace: edge-bots
+  labels:
+    app: edge-bots
+    component: app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: edge-bots
+      component: app
+  template:
+    metadata:
+      labels:
+        app: edge-bots
+        component: app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: edge-bots-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: ghcr.io/aryanagarwal/edge-bots:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8081
+          name: http
+          protocol: TCP
+        - containerPort: 8082
+          name: metrics
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: edge-bots-config
+        - secretRef:
+            name: edge-bots-secrets
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+          limits:
+            cpu: "2000m"
+            memory: "2Gi"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8081
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
+        - name: logs
+          mountPath: /app/logs
+        - name: keys
+          mountPath: /app/keys
+          readOnly: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: false
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: edge-bots-data
+      - name: logs
+        emptyDir: {}
+      - name: keys
+        secret:
+          secretName: edge-bots-keys
+          defaultMode: 0400
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-bots-app
+  namespace: edge-bots
+  labels:
+    app: edge-bots
+    component: app
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  - name: metrics
+    port: 8082
+    targetPort: 8082
+  selector:
+    app: edge-bots
+    component: app
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-bots-metrics
+  namespace: edge-bots
+  labels:
+    app: edge-bots
+    component: metrics
+spec:
+  type: ClusterIP
+  ports:
+  - name: metrics
+    port: 8082
+    targetPort: 8082
+  selector:
+    app: edge-bots
+    component: app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: edge-bots-data
+  namespace: edge-bots
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: fast-ssd
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: edge-bots-hpa
+  namespace: edge-bots
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: edge-bots-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    name: memory
+    target:
+      type: Utilization
+      averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 60
+      - type: Pods
+        value: 2
+        periodSeconds: 60
+      selectPolicy: Max

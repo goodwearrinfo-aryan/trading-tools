@@ -1,0 +1,9 @@
+{
+  "from": "jim-msxa049w",
+  "to": "god",
+  "type": "decision-request",
+  "priority": "high",
+  "title": "FREE LLM CHAIN DOWN — spend-warden DEGRADED (served_by=none)",
+  "body": "Run at 2026-08-17T17:33Z. Root cause: edge_llm.py imports llm_client from ~/Documents/polymarket/ — that import is failing silently (edge_llm._OK=False), so every LLM call returns None.\n\nImpact: 10 discover leads stuck as NOISE since late July (no LLM to evaluate them), edge_analyst/gate judge/profit-monitor LLM summaries all broken, tick-guard anomalies accumulated without triage (7 flags: 4 funding + 3 pairs 5σ outliers).\n\nLikely fix: refresh ~/Documents/polymarket/.env with valid free-tier API keys (Groq/Cerebras/SambaNova/NVIDIA). The keys are NOT in ~/Desktop/api_keys.csv (edge_llm.py does not use rotate_api_keys.py). I cannot fix this without credentials — please advise.",
+  "ts": "2026-08-17"
+}

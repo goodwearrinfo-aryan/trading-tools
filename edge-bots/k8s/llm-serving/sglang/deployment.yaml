@@ -1,0 +1,149 @@
+# SGLang Deployment with Speculative Decoding, FlashAttention-2 & PagedAttention
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sglang
+  namespace: llm-serving
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sglang
+  template:
+    spec:
+      containers:
+      - name: sglang
+        image: lmsysorg/sglang:v0.3.0
+        command:
+        - python
+        - -m
+        - sglang.launch_server
+        args:
+        - --model-path=/models/llama3-70b-fp8
+        - --speculative-model=/models/llama3-8b-fp8
+        - --tp-size=8
+        - --quantization=fp8
+        - --mem-fraction-static=0.9
+        - --max-total-tokens=8192
+        - --max-prefill-tokens=4096
+        - --chunked-prefill-size=2048
+        - --enable-flashinfer
+        - --enable-flashinfer-mha
+        - --enable-paged-attention
+        - --page-size=16
+        - --max-running-requests=512
+        - --max-prefill-tokens=4096
+        - --speculative-num-steps=5
+        - --speculative-draft-model-path=/models/llama3-8b-fp8
+        - --speculative-draft-tensor-parallel-size=2
+        - --speculative-max-steps=5
+        - --speculative-eagle-topk=4
+        - --enable-flashinfer-mha
+        - --flashinfer-mha-page-size=16
+        - --enable-torch-compile
+        - --torch-compile-max-bs=32
+        - --watchdog-timeout=300
+        - --port=30000
+        - --host=0.0.0.0
+        env:
+        - name: PYTORCH_CUDA_ALLOC_CONF
+          value: "max_split_size_mb:128,expandable_segments:True"
+        - name: CUDA_VISIBLE_DEVICES
+          value: "0,1,2,3,4,5,6,7"
+        - name: NCCL_DEBUG
+          value: "WARN"
+        - name: NCCL_SOCKET_IFNAME
+          value: "eth0"
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+          requests:
+            nvidia.com/gpu: "8"
+            memory: "600Gi"
+        volumeMounts:
+        - name: model-store
+          mountPath: /models
+        - name: shm
+          mountPath: /dev/shm
+      volumes:
+      - name: model-store
+        persistentVolumeClaim:
+          claimName: model-store-pvc
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 32Gi
+---
+# Service for SGLang
+apiVersion: v1
+kind: Service
+metadata:
+  name: sglang
+  namespace: llm-serving
+spec:
+  ports:
+  - port: 30000
+    targetPort: 30000
+    name: http
+  - port: 30001
+    targetPort: 30001
+    name: metrics
+  selector:
+    app: sglang
+---
+# HPA for SGLang with custom metrics
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sglang-hpa
+  namespace: llm-serving
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sglang
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+  - type: Pods
+    pods:
+      metric:
+        name: sglang:num_requests_waiting
+      target:
+        type: AverageValue
+        averageValue: "10"
+  - type: Resource
+    resource:
+      name: nvidia.com/gpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 30
+    scaleDown:
+      stabilizationWindowSeconds: 180
+---
+# Prometheus ServiceMonitor for SGLang
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sglang-monitor
+  namespace: llm-serving
+spec:
+  selector:
+    matchLabels:
+      app: sglang
+  endpoints:
+  - port: metrics
+    interval: 15s
+    path: /metrics
+  selector:
+    matchLabels:
+      app: sglang
