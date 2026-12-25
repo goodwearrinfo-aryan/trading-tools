@@ -20,7 +20,9 @@ build/
 !.env.example
 
 # Runtime
-data/
+# Anchored to this folder, so it matches the runtime data/ dir (journal.db)
+# and not the src/data package, which this rule used to keep out of git.
+/data/
 logs/
 *.log
 *.db
