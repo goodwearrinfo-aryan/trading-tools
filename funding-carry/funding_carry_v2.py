@@ -205,6 +205,27 @@ def leg_cycle(asset, leg, scan):
 
 
 # ── report ────────────────────────────────────────────────────────────────────
+def leg_summary(leg, now_ms=None):
+    """Net dollars and %/yr for one leg, annualised over calendar time.
+
+    The clock runs from opening to the last collected print while the leg is
+    active, and to now while it stands down: the notional is still committed
+    to the trade, so idle days count. Ending at the last print during a stand
+    down used to leave those days out and overstate %/yr the longer the leg
+    sat idle.
+    """
+    gross = sum(p["carry_usd"] for p in leg["periods"])
+    net = gross - leg["costs_usd"]
+    end_t = leg["last_collected_t"]
+    if leg.get("status") == "standdown":
+        if now_ms is None:
+            now_ms = int(time.time() * 1000)
+        end_t = max(end_t, now_ms)
+    days = max((end_t - leg["opened_t"]) / 1000 / 86400, 0)
+    ann = (net / NOTIONAL) / (days / 365) * 100 if days > 0.04 else 0.0
+    return {"gross": gross, "net": net, "days": days, "ann_pct": ann}
+
+
 def report(state, scans=None, basis=None):
     print("=" * 70)
     print("FUNDING-CARRY v2 (Δ-neutral, unlevered, venue-select, acting stand-down)")
@@ -214,11 +235,9 @@ def report(state, scans=None, basis=None):
         leg = state["legs"].get(asset)
         if not leg:
             continue
-        gross = sum(p["carry_usd"] for p in leg["periods"])
-        net = gross - leg["costs_usd"]
+        summ = leg_summary(leg)
+        gross, net, ann = summ["gross"], summ["net"], summ["ann_pct"]
         tot_net += net
-        days = max((leg["last_collected_t"] - leg["opened_t"]) / 1000 / 86400, 0)
-        ann = (net / NOTIONAL) / (days / 365) * 100 if days > 0.04 else 0.0
         n_neg = sum(1 for p in leg["periods"] if p["f"] < 0)
         switches = sum(1 for e in leg["events"] if e["ev"].startswith("switch"))
         print(f"[{asset}] {leg['status'].upper():9s} venue={leg['venue']:8s} "
