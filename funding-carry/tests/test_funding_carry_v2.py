@@ -162,3 +162,39 @@ def test_first_run_opens_forward_only_and_writes_state(fc, monkeypatch, capsys):
         assert leg["periods"] == []
         assert leg["last_collected_t"] == history[-1]["t"]
     assert "paper-only" in capsys.readouterr().out
+
+
+DAY = 86_400_000
+
+
+def _carried_leg(fc, status, collected_days):
+    leg = open_leg(fc)
+    leg["costs_usd"] = 0.0
+    leg["periods"] = [{"t": T0 + DAY, "f": 0.0001, "carry_usd": 50.0}]
+    leg["last_collected_t"] = T0 + collected_days * DAY
+    leg["status"] = status
+    return leg
+
+
+def test_active_leg_annualises_to_last_print(fc):
+    leg = _carried_leg(fc, "active", 36.5)
+    s = fc.leg_summary(leg, now_ms=T0 + 100 * DAY)
+    assert s["days"] == pytest.approx(36.5)
+    assert s["ann_pct"] == pytest.approx(50.0 / fc.NOTIONAL * 10 * 100)
+
+
+def test_stood_down_leg_counts_idle_days(fc):
+    # Same $50 net, but the leg has sat in stand-down until day 365.
+    leg = _carried_leg(fc, "standdown", 36.5)
+    s = fc.leg_summary(leg, now_ms=T0 + 365 * DAY)
+    assert s["days"] == pytest.approx(365)
+    assert s["ann_pct"] == pytest.approx(50.0 / fc.NOTIONAL * 100)
+
+
+def test_report_prints_the_calendar_rate(fc, capsys, monkeypatch):
+    leg = _carried_leg(fc, "standdown", 36.5)
+    monkeypatch.setattr(fc.time, "time", lambda: (T0 + 365 * DAY) / 1000)
+    fc.report({"legs": {fc.ASSETS[0]: leg}})
+    out = capsys.readouterr().out
+    expected = 50.0 / fc.NOTIONAL * 100
+    assert f"({expected:+.2f}%/yr)" in out
