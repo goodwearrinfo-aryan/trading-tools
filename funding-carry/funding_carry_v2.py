@@ -165,8 +165,13 @@ def leg_cycle(asset, leg, scan):
                                    "carry_usd": round(r["f"] * NOTIONAL, 4)})
             leg["last_collected_t"] = r["t"]
 
-        # 2) stand-down ACTS: trailing-9 of what we actually collected < 0 -> close
-        trail = [p["f"] for p in leg["periods"][-STANDDOWN_LOOKBACK:]]
+        # 2) stand-down ACTS: trailing-9 of what we actually collected < 0 -> close.
+        #    Only prints collected since the current entry count, so the prints that
+        #    caused a stand-down can't close the leg again right after it re-enters
+        #    (that was a round trip of open+close fees per cycle).
+        entered = leg.get("entered_t", leg["opened_t"])
+        since_entry = [p["f"] for p in leg["periods"] if p["t"] > entered]
+        trail = since_entry[-STANDDOWN_LOOKBACK:]
         if len(trail) >= STANDDOWN_LOOKBACK and statistics.mean(trail) < 0:
             leg["status"] = "standdown"
             leg["costs_usd"] = round(leg["costs_usd"] + NOTIONAL * COST_OPEN, 2)  # close both legs
@@ -194,6 +199,7 @@ def leg_cycle(asset, leg, scan):
             leg["venue"] = best_v
             leg["costs_usd"] = round(leg["costs_usd"] + NOTIONAL * COST_OPEN, 2)
             leg["last_collected_t"] = max((r["t"] for r in live[best_v]["rows"]), default=int(time.time() * 1000))
+            leg["entered_t"] = leg["last_collected_t"]
             leg["events"].append({"t": int(time.time() * 1000), "ev": f"re-enter@{best_v} "
                                   f"({live[best_v]['ann3']:+.1%})"})
 
